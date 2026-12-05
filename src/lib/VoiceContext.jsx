@@ -2,12 +2,42 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { voice } from '../data'
 
 const VoiceCtx = createContext(null)
+
+// first match wins; put the format you actually use first so there are no wasted requests
+const EXTS = ['aac', 'mp3', 'm4a', 'wav', 'ogg']
+const CLIPS = ['hero', 'about', 'experience', 'projects', 'achievements', 'contact']
 export const useVoice = () => useContext(VoiceCtx)
 
 export function VoiceProvider({ children }) {
   const [enabled, setEnabledState] = useState(false)
   const [playingId, setPlayingId] = useState(null)
   const [caption, setCaption] = useState('')
+
+  // while the intro is showing, quietly download the clips so the first one starts instantly
+  useEffect(() => {
+    let dead = false
+    const warm = async () => {
+      for (const id of CLIPS) {
+        for (const ext of EXTS) {
+          if (dead) return
+          try {
+            const r = await fetch(`/audio/${id}.${ext}`)
+            if (r.ok && !(r.headers.get('content-type') || '').includes('text/html')) {
+              await r.arrayBuffer()
+              break
+            }
+          } catch {
+            /* offline: skip */
+          }
+        }
+      }
+    }
+    const t = setTimeout(warm, 600)
+    return () => {
+      dead = true
+      clearTimeout(t)
+    }
+  }, [])
 
   const audioRef = useRef(null)
   const currentId = useRef(null)
@@ -50,12 +80,11 @@ export function VoiceProvider({ children }) {
       // accept any common audio format: drop hero.mp3, hero.m4a, hero.aac, hero.wav or hero.ogg
       const a = document.createElement('audio')
       a.preload = 'auto'
-      const exts = ['mp3', 'm4a', 'aac', 'wav', 'ogg']
-      exts.forEach((ext, k) => {
+      EXTS.forEach((ext, k) => {
         const src = document.createElement('source')
         src.src = `/audio/${id}.${ext}`
         // an error on the last source means none of the formats exist
-        if (k === exts.length - 1) src.addEventListener('error', () => a.dispatchEvent(new Event('error')))
+        if (k === EXTS.length - 1) src.addEventListener('error', () => a.dispatchEvent(new Event('error')))
         a.appendChild(src)
       })
       audioRef.current = a
