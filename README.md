@@ -10,7 +10,7 @@
 ![Motion](https://img.shields.io/badge/Motion-ff0055?logo=framer&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deploy-Vercel-000?logo=vercel&logoColor=white)
 
-**[Live site → portfolio-orcin-three-fcupjaqafm.vercel.app](https://portfolio-orcin-three-fcupjaqafm.vercel.app/)**
+**[Live site → vanbhojani.vercel.app](https://vanbhojani.vercel.app/)**
 
 ![Intro screen](docs/screenshots/intro.jpg)
 
