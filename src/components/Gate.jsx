@@ -75,19 +75,19 @@ export default function Gate({ onEnter }) {
         <motion.div
           animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0.75, 0.5] }}
           transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute left-1/2 top-[40%] h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+          className="absolute left-1/2 top-[40%] h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{ background: 'radial-gradient(circle, rgba(185,165,255,0.35), rgba(255,143,177,0.18) 45%, transparent 70%)' }}
         />
         <motion.div
           animate={{ x: [0, 40, 0], y: [0, -30, 0] }}
           transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -left-[10vw] bottom-[-10vh] h-[45vmin] w-[45vmin] rounded-full opacity-40 blur-3xl"
+          className="absolute -left-[10vw] bottom-[-10vh] h-[45vmin] w-[45vmin] rounded-full opacity-40"
           style={{ background: 'radial-gradient(circle, rgba(255,184,140,0.35), transparent 70%)' }}
         />
         <motion.div
           animate={{ x: [0, -40, 0], y: [0, 30, 0] }}
           transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -right-[10vw] top-[-10vh] h-[45vmin] w-[45vmin] rounded-full opacity-40 blur-3xl"
+          className="absolute -right-[10vw] top-[-10vh] h-[45vmin] w-[45vmin] rounded-full opacity-40"
           style={{ background: 'radial-gradient(circle, rgba(142,240,208,0.28), transparent 70%)' }}
         />
         <div
@@ -319,7 +319,7 @@ export default function Gate({ onEnter }) {
                 onClick={() => onEnter(false)}
                 disabled={!ready}
                 data-cursor="Enter"
-                className="btn-sweep rounded-full border border-white/50 bg-white/[0.06] px-9 py-4 text-base text-white backdrop-blur transition hover:border-white"
+                className="btn-sweep rounded-full border border-white/50 bg-black/50 px-9 py-4 text-base text-white transition hover:border-white"
               >
                 Enter silently
               </button>

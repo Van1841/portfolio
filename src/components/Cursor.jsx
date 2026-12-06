@@ -39,9 +39,15 @@ export default function Cursor() {
     const mouse = { x: -100, y: -100 }
     const pts = Array.from({ length: TRAIL }, () => ({ x: -100, y: -100 }))
     let first = true
-    let raf
+    let raf = 0
+    let idle = 0
 
+    const wake = () => {
+      idle = 0
+      if (!raf) raf = requestAnimationFrame(frame)
+    }
     const move = (e) => {
+      wake()
       mouse.x = e.clientX
       mouse.y = e.clientY
       x.set(e.clientX)
@@ -71,9 +77,13 @@ export default function Cursor() {
       ctx.lineJoin = 'round'
       pts[0].x = mouse.x // head is always exactly on the pointer
       pts[0].y = mouse.y
+      let moving = 0
       for (let i = 1; i < TRAIL; i++) {
-        pts[i].x += (pts[i - 1].x - pts[i].x) * 0.34
-        pts[i].y += (pts[i - 1].y - pts[i].y) * 0.34
+        const dx = pts[i - 1].x - pts[i].x
+        const dy = pts[i - 1].y - pts[i].y
+        pts[i].x += dx * 0.34
+        pts[i].y += dy * 0.34
+        moving += Math.abs(dx) + Math.abs(dy)
       }
       for (let i = 0; i < TRAIL - 1; i++) {
         const k = 1 - i / TRAIL
@@ -84,18 +94,24 @@ export default function Cursor() {
         ctx.lineTo(pts[i + 1].x, pts[i + 1].y)
         ctx.stroke()
       }
+      // trail has settled on the pointer: stop drawing until the mouse moves again
+      idle = moving < 0.5 ? idle + 1 : 0
+      if (idle > 3) {
+        ctx.clearRect(0, 0, cv.width, cv.height)
+        raf = 0
+        return
+      }
       raf = requestAnimationFrame(frame)
     }
-    raf = requestAnimationFrame(frame)
 
     window.addEventListener('resize', resize)
-    window.addEventListener('mousemove', move)
+    window.addEventListener('mousemove', move, { passive: true })
     window.addEventListener('mouseover', over)
     window.addEventListener('mousedown', press)
     window.addEventListener('mouseup', release)
     document.documentElement.addEventListener('mouseleave', leave)
     return () => {
-      cancelAnimationFrame(raf)
+      if (raf) cancelAnimationFrame(raf)
       document.body.classList.remove('has-cursor')
       window.removeEventListener('resize', resize)
       window.removeEventListener('mousemove', move)
@@ -126,7 +142,7 @@ export default function Cursor() {
             backgroundColor: hover ? 'rgba(255,184,140,0.92)' : 'rgba(255,255,255,1)',
           }}
           transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-          style={{ translate: '-50% -50%', mixBlendMode: hover ? 'normal' : 'difference' }}
+          style={{ translate: '-50% -50%', }}
           className="flex items-center justify-center rounded-full text-[10px] text-ink"
         >
           {hover && label && <span>{label}</span>}

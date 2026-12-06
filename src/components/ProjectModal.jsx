@@ -25,7 +25,7 @@ export default function ProjectModal({ project, onClose }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
       onClick={onClose}
-      className="fixed inset-0 z-[150] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[150] flex items-center justify-center bg-black/85 p-4"
     >
       <motion.div
         initial={{ opacity: 0, y: 40, scale: 0.96 }}

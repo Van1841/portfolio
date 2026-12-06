@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 
-const COLS = 96 // dot grid resolution (higher = more detail, heavier)
+// dot grid resolution (higher = more detail, heavier); small screens get a lighter grid
+const COLS = typeof window !== 'undefined' && window.innerWidth < 768 ? 72 : 96
 const ASSEMBLE_MS = 2800
 
 /** Fallback if /me.jpg doesn't exist yet: a soft bust silhouette. */
@@ -53,6 +54,8 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady }) {
     let parts = []
     let start = 0
     let readyFired = false
+    let lastPct = -1
+    let skip = false
     const mouse = { x: -9999, y: -9999 }
 
     const build = async () => {
@@ -140,7 +143,19 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady }) {
       const now = performance.now()
       const t = now - start
       const pct = Math.min(1, t / ASSEMBLE_MS)
-      onProgress?.(Math.round(pct * 100))
+      const shownPct = Math.round(pct * 100)
+      if (shownPct !== lastPct) {
+        lastPct = shownPct
+        onProgress?.(shownPct)
+      }
+      // once assembled, redraw every other frame (still smooth, half the work)
+      if (t > ASSEMBLE_MS + 1200) {
+        skip = !skip
+        if (skip) {
+          raf = requestAnimationFrame(loop)
+          return
+        }
+      }
       if (pct >= 1 && !readyFired) {
         readyFired = true
         onReady?.()
@@ -195,7 +210,7 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady }) {
       mouse.x = -9999
       mouse.y = -9999
     }
-    window.addEventListener('pointermove', move)
+    window.addEventListener('pointermove', move, { passive: true })
     window.addEventListener('pointerleave', leave)
 
     build()

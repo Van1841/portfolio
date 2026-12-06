@@ -89,7 +89,7 @@ function Card({ item, active, wide, onFail }) {
         muted
         loop
         playsInline
-        preload="metadata"
+        preload={active ? 'auto' : 'none'}
         onError={fail}
         className={`h-full w-full ${wide ? 'object-contain' : 'object-cover'}`}
       />
@@ -99,7 +99,6 @@ function Card({ item, active, wide, onFail }) {
     // screenshots keep their full shape; a blurred copy fills the sides
     return (
       <>
-        <img src={item.src} alt="" aria-hidden draggable={false} className="absolute inset-0 h-full w-full scale-125 object-cover opacity-40 blur-2xl" />
         <img src={item.src} alt={item.caption || ''} draggable={false} onError={fail} className="relative h-full w-full object-contain" />
       </>
     )
@@ -184,7 +183,7 @@ export default function MediaCarousel({ items, autoplay = true, wide = false, fa
               }}
               transition={{ type: 'spring', stiffness: 130, damping: 20 }}
               style={{ zIndex: 10 - a, pointerEvents: a > 2 ? 'none' : 'auto', translate: '-50% -50%' }}
-              className={`absolute left-1/2 top-1/2 overflow-hidden rounded-3xl border border-white/15 bg-black/40 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] ${
+              className={`absolute left-1/2 top-1/2 overflow-hidden rounded-3xl border border-white/15 bg-black/60 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.7)] ${
                 wide ? 'aspect-video h-[88%]' : 'aspect-[4/5] h-[92%]'
               }`}
             >

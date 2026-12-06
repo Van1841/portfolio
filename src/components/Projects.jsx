@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
 import { projects } from '../data'
 import { useVoiceSection } from '../lib/VoiceContext'
@@ -76,7 +76,7 @@ function MockFrame({ project }) {
                 Drop screenshot → <span className="text-peach">public{project.image}</span>
               </div>
             </div>
-            <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/10 to-transparent" style={{ animation: 'scan 3.5s linear infinite' }} />
+            {!ok && <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/10 to-transparent" style={{ animation: 'scan 3.5s linear infinite' }} />}
           </div>
         </div>
       </motion.div>
@@ -84,10 +84,10 @@ function MockFrame({ project }) {
   )
 }
 
-function Panel({ project, index, total, onOpen }) {
+function Panel({ project, index, total, onOpen, stacked = false }) {
   return (
-    <div className="flex h-screen w-screen shrink-0 items-center px-5 md:px-10">
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-5 pb-14 pt-32 md:grid-cols-[1.15fr_1fr] md:gap-14 md:pb-0 md:pt-16">
+    <div className={stacked ? 'w-full px-5' : 'flex h-screen w-screen shrink-0 items-center px-5 md:px-10'}>
+      <div className={`mx-auto grid w-full max-w-7xl items-center gap-5 md:grid-cols-[1.15fr_1fr] md:gap-14 ${stacked ? '' : 'pb-14 pt-32 md:pb-0 md:pt-16'}`}>
         <div onClick={() => onOpen(project)} data-cursor="Open" className="w-full">
           <MockFrame project={project} />
         </div>
@@ -149,7 +149,21 @@ function Panel({ project, index, total, onOpen }) {
   )
 }
 
+/** true on phones / small tablets: projects become a plain vertical list */
+function useIsMobile() {
+  const q = '(max-width: 767px)'
+  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(q)
+    const on = () => setM(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return m
+}
+
 export default function Projects() {
+  const mobile = useIsMobile()
   const section = useVoiceSection('projects')
   const [open, setOpen] = useState(null)
   const outer = useRef(null)
@@ -159,6 +173,22 @@ export default function Projects() {
   const springX = useSpring(xNum, { stiffness: 120, damping: 28, mass: 0.4 })
   const smoothX = useTransform(springX, (v) => `${v}vw`)
   const barW = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
+
+  if (mobile) {
+    return (
+      <section id="work" ref={section} className="relative py-12">
+        <div className="px-5">
+          <Chapter id="projects" num="03" title="Selected work" />
+        </div>
+        <div className="mt-8 flex flex-col gap-14">
+          {projects.map((p, i) => (
+            <Panel key={p.title} project={p} index={i} total={n} onOpen={setOpen} stacked />
+          ))}
+        </div>
+        <AnimatePresence>{open && <ProjectModal project={open} onClose={() => setOpen(null)} />}</AnimatePresence>
+      </section>
+    )
+  }
 
   return (
     <section id="work" ref={section}>

@@ -50,7 +50,7 @@ export default function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-10%' }}
             transition={{ delay: i * 0.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-ink/70 p-6 backdrop-blur-md md:p-10"
+            className="bg-ink/80 p-6 md:p-10"
           >
             <div className={`grad-text font-display font-medium ${s.text ? 'text-[1.7rem] sm:text-4xl md:text-5xl' : 'text-5xl md:text-6xl'}`}>
               {s.text ?? <Counter to={s.to} suffix={s.suffix} />}

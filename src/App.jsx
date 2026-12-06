@@ -52,7 +52,6 @@ function Site() {
 
   return (
     <>
-      <div className="grain" />
       <Cursor />
       <ScrollProgress />
       <Backdrop />
