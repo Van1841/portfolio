@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, Reorder, motion } from 'motion/react'
 import AppIcon, { glyphOf, iconSrc } from '../phone/AppIcon'
 import Shot from '../Shot'
 import Aura from '../Aura'
 import { FileIcon, GithubIcon, LinkedinIcon, MailIcon } from '../icons'
 import { profile } from '../../data'
+import { lockScroll } from '../../lib/scrollLock'
 
 // ── fun stuff ────────────────────────────────────────────────
 const LINES = [
@@ -472,6 +474,10 @@ export default function BrowserShowcase({ projects, ready, onFull: openFull, onN
       await document.exitFullscreen?.().catch(() => {})
       await new Promise((r) => setTimeout(r, 250))
     }
+    if (pfsRef.current) {
+      setPfs(false)
+      await new Promise((r) => setTimeout(r, 250))
+    }
     openFull(p, rect)
   }
 
@@ -488,6 +494,19 @@ export default function BrowserShowcase({ projects, ready, onFull: openFull, onN
   const [focus, setFocus] = useState(false)
   const [fs, setFs] = useState(false)
   const [fsSeen, setFsSeen] = useState(false)
+  const [pfs, setPfs] = useState(false) // page-covering "full screen" for touch devices, where the real API is missing
+  const pfsRef = useRef(false)
+  useEffect(() => {
+    pfsRef.current = pfs
+    if (!pfs) return
+    const unlock = lockScroll()
+    const esc = (e) => e.key === 'Escape' && setPfs(false)
+    window.addEventListener('keydown', esc)
+    return () => {
+      unlock()
+      window.removeEventListener('keydown', esc)
+    }
+  }, [pfs])
   const [addr, setAddr] = useState('')
   const idRef = useRef(1)
   const frameRef = useRef(null)
@@ -571,8 +590,15 @@ export default function BrowserShowcase({ projects, ready, onFull: openFull, onN
   const toggleFs = () => {
     const el = frameRef.current
     if (!el) return
-    if (document.fullscreenElement) document.exitFullscreen?.()
-    else el.requestFullscreen?.().catch(() => setToast('Full screen was blocked by the browser'))
+    if (pfs) return setPfs(false)
+    if (document.fullscreenElement) return document.exitFullscreen?.()
+    const touch = window.matchMedia('(hover: none)').matches
+    const fallback = () => {
+      setPfs(true)
+      setFsSeen(true)
+    }
+    if (touch || !el.requestFullscreen) fallback()
+    else el.requestFullscreen().catch(fallback)
   }
 
   // address bar
@@ -609,27 +635,24 @@ export default function BrowserShowcase({ projects, ready, onFull: openFull, onN
   const accent = current?.p.accent ?? '#b9a5ff'
   const showFrame = win === 'open'
 
-  return (
-    <div className="relative h-full w-full">
-      <Aura tint={accent} on={ready} spread="-inset-x-44 -inset-y-32" />
-
+  const frameEl = (
       <motion.div
         ref={frameRef}
-        className="bsc-frame relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/20 bg-[#0e0a1c]"
+        className={`bsc-frame flex flex-col overflow-hidden border border-white/20 bg-[#0e0a1c] ${pfs ? 'fixed inset-0 z-[999] h-[100dvh] w-screen rounded-none pt-[env(safe-area-inset-top)]' : 'relative h-full w-full rounded-2xl'}`}
         animate={showFrame ? { opacity: 1, scale: 1, y: 0, boxShadow: `0 40px 120px -20px ${accent}aa, 0 0 0 1px rgba(255,255,255,.06)` } : { opacity: 0, scale: win === 'min' ? 0.5 : 0.88, y: win === 'min' ? '60%' : 0 }}
         transition={{ type: 'spring', stiffness: 220, damping: 26 }}
         style={{ pointerEvents: showFrame ? 'auto' : 'none' }}
       >
         {/* tab strip */}
         <div className="flex shrink-0 items-end gap-1 bg-[#07040f] px-3 pt-2.5" role="tablist">
-          <div className="mb-3 mr-2 hidden gap-2 sm:flex">
-            <button aria-label="Close window" data-cursor="Close" onClick={() => setWin('closed')} className="group flex h-3 w-3 items-center justify-center rounded-full bg-[#ff5f57] text-[8px] leading-none text-black/60">
+          <div className="mb-3.5 mr-2 flex gap-2.5 sm:mb-3 sm:gap-2">
+            <button aria-label="Close window" data-cursor="Close" onClick={() => setWin('closed')} className="group flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#ff5f57] sm:h-3 sm:w-3 text-[8px] leading-none text-black/60">
               <span className="opacity-0 group-hover:opacity-100">✕</span>
             </button>
-            <button aria-label="Minimise window" data-cursor="Minimise" onClick={() => setWin('min')} className="group flex h-3 w-3 items-center justify-center rounded-full bg-[#febc2e] text-[9px] leading-none text-black/60">
+            <button aria-label="Minimise window" data-cursor="Minimise" onClick={() => setWin('min')} className="group flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#febc2e] sm:h-3 sm:w-3 text-[9px] leading-none text-black/60">
               <span className="opacity-0 group-hover:opacity-100">–</span>
             </button>
-            <span className="relative flex h-3 w-3 items-center justify-center">
+            <span className="relative flex h-3.5 w-3.5 items-center justify-center sm:h-3 sm:w-3">
               {!fsSeen && (
                 <motion.span aria-hidden className="absolute inset-0 rounded-full bg-[#28c840]" animate={{ scale: [1, 3.2], opacity: [0.7, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: 'easeOut' }} />
               )}
@@ -640,17 +663,16 @@ export default function BrowserShowcase({ projects, ready, onFull: openFull, onN
                 animate={!fsSeen ? { scale: [1, 1.45, 1] } : { scale: 1 }}
                 transition={!fsSeen ? { duration: 1.4, repeat: Infinity, ease: 'easeInOut' } : undefined}
                 whileHover={{ scale: 1.6 }}
-                className="group relative flex h-3 w-3 items-center justify-center rounded-full bg-[#28c840] text-[8px] leading-none text-black/60 shadow-[0_0_10px_2px_rgba(40,200,64,.7)]"
+                className="group relative flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#28c840] sm:h-3 sm:w-3 text-[8px] leading-none text-black/60 shadow-[0_0_10px_2px_rgba(40,200,64,.7)]"
               >
                 <span className="opacity-0 group-hover:opacity-100">⤢</span>
               </motion.button>
               <AnimatePresence>
-                {ready && !fsSeen && !fs && (
+                {ready && !fsSeen && !fs && !pfs && (
                   <motion.div
                     initial={{ opacity: 0, y: -8, scale: 0.7 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.8 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 18, delay: 1.2 }}
+                    animate={{ opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 300, damping: 18, delay: 1.2 } }}
+                    exit={{ opacity: 0, y: -6, scale: 0.8, transition: { duration: 0.15 } }}
                     className="pointer-events-none absolute left-[-26px] top-[26px] z-40 flex origin-top-left items-center gap-2 whitespace-nowrap rounded-full border border-[#28c840]/60 bg-[#0b2a14] px-3 py-1.5 text-[11px] font-medium text-[#b9ffc8] shadow-[0_8px_30px_-6px_rgba(40,200,64,.7)]"
                   >
                     <span aria-hidden className="absolute -top-1 left-8 h-2 w-2 rotate-45 border-l border-t border-[#28c840]/60 bg-[#0b2a14]" />
@@ -686,7 +708,7 @@ export default function BrowserShowcase({ projects, ready, onFull: openFull, onN
                     }}
                     onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && go(id)}
                     data-cursor={on ? undefined : 'Open'}
-                    className={`group relative flex h-9 min-w-0 flex-1 select-none items-center gap-2 rounded-t-xl px-3 text-[12px] ${isHome(id) ? 'max-w-[128px]' : 'max-w-[190px]'} ${on ? 'text-white' : 'text-white/55 hover:bg-white/[0.06]'}`}
+                    className={`group relative flex h-9 min-w-0 select-none ${on ? 'max-md:flex-[3]' : ''} flex-1 items-center gap-2 rounded-t-xl px-3 text-[12px] ${isHome(id) ? 'max-w-[128px]' : 'max-w-[190px]'} ${on ? 'text-white' : 'text-white/55 hover:bg-white/[0.06]'}`}
                   >
                     {on && <motion.span layoutId="tab-bg" className="absolute inset-0 rounded-t-xl bg-[#0e0a1c]" transition={{ type: 'spring', stiffness: 420, damping: 32 }} />}
                     {on && <motion.span layoutId="tab-line" className="absolute inset-x-3 top-0 h-[2px] rounded-full" style={{ background: accent }} />}
@@ -698,7 +720,7 @@ export default function BrowserShowcase({ projects, ready, onFull: openFull, onN
                       data-close
                       aria-label="Close tab"
                       onClick={() => closeTab(id)}
-                      className="absolute right-1.5 top-1/2 z-10 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-[#1c1530] text-[10px] text-white/55 opacity-0 transition hover:bg-white/20 hover:text-white group-hover:opacity-100"
+                      className={`absolute right-1.5 top-1/2 z-10 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-[#1c1530] text-[10px] text-white/55 opacity-0 transition hover:bg-white/20 hover:text-white group-hover:opacity-100 ${on ? '[@media(hover:none)]:opacity-100' : ''}`}
                     >
                       ✕
                     </button>
@@ -824,6 +846,13 @@ export default function BrowserShowcase({ projects, ready, onFull: openFull, onN
           </AnimatePresence>
         </div>
       </motion.div>
+  )
+
+  return (
+    <div className="relative h-full w-full">
+      <Aura tint={accent} on={ready} spread="-inset-x-44 -inset-y-32" />
+
+      {pfs ? createPortal(frameEl, document.body) : frameEl}
 
       <AnimatePresence>{!showFrame && <Desktop key={win} mode={win} onRestore={() => setWin('open')} />}</AnimatePresence>
     </div>

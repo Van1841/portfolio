@@ -320,6 +320,11 @@ export default function Projects() {
 
   const browserRef = useRef(null)
   const phoneRef = useRef(null)
+  const scrollToEl = (el, offset = -70) => {
+    if (!el) return
+    if (window.__lenis) window.__lenis.scrollTo(el, { offset, duration: 1.4 })
+    else el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
   const browserSeen = useInView(browserRef, { once: true, amount: 0.3 })
   const phoneSeen = useInView(phoneRef, { once: true, amount: 0.35 })
 
@@ -338,15 +343,15 @@ export default function Projects() {
         </div>
 
         <div ref={browserRef} className="mt-20 px-4">
-          <BrowserText />
+          <BrowserText onNext={() => scrollToEl(phoneRef.current)} />
           <div className="mt-6 h-[560px]">
-            <BrowserShowcase projects={projects} ready={browserSeen} onFull={openProject} />
+            <BrowserShowcase projects={projects} ready={browserSeen} onFull={openProject} onNext={() => scrollToEl(phoneRef.current)} />
           </div>
         </div>
 
         <div ref={phoneRef} className="mt-24 flex flex-col items-center gap-10 px-5">
-          <PhoneText ready={phoneSeen} />
-          <PhoneShowcase apps={mobileApps} ready={phoneSeen} onOpenApp={openProject} />
+          <PhoneText ready={phoneSeen} onBack={() => scrollToEl(browserRef.current)} />
+          <PhoneShowcase apps={mobileApps} ready={phoneSeen} onOpenApp={openProject} onBack={() => scrollToEl(browserRef.current)} />
         </div>
         {modal}
       </section>
