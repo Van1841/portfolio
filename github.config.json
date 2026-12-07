@@ -1,8 +1,13 @@
 {
   "username": "Van1841",
-  "includeForks": false,
-  "includeArchived": false,
-  "exclude": ["Van1841", "portfolio", "My-Portfolio", "html-portfolio", "Vanshika_Bhojani_resume", "bajaj_java"],
+  "include": {
+    "web": [],
+    "mobile": []
+  },
+  "topics": {
+    "web": "portfolio",
+    "mobile": "portfolio-mobile"
+  },
   "challengeTopics": ["30-days-30-apps", "30-day-challenge", "30-days-of-apps", "30daysof"],
   "readmeSummaries": true
 }

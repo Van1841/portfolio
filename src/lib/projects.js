@@ -1,9 +1,9 @@
-// Turns the repos pulled by `npm run sync` (src/github-repos.json) into portfolio projects,
+// Turns the repos you chose (pulled by `npm run sync` into src/github-repos.json) into portfolio projects,
 // and merges them with the hand-written ones in data.js.
 //
 //  • A hand-written project always wins. A repo is treated as "the same project" when its GitHub URL
 //    or its live (homepage) URL appears in that project's links, so nothing shows up twice.
-//  • Every other repo becomes an app automatically (title, summary, screenshot, tags, links).
+//  • Every other chosen repo becomes a project (title, summary, screenshot, tags, links).
 
 const PALETTE = ['#ffb88c', '#8ef0d0', '#ff8fb1', '#b9a5ff', '#8ea8ff', '#ffd98c']
 const DAY = 24 * 3600 * 1000
@@ -46,8 +46,7 @@ function fromRepo(r) {
   }
 }
 
-export function buildProjects(curated, synced) {
-  const repos = synced?.repos || []
+export function buildProjects(curated, repos = []) {
   const byKey = new Map()
   for (const r of repos) {
     byKey.set(norm(r.url), r)

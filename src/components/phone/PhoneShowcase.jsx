@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { profile } from '../../data'
 import AppIcon from './AppIcon'
-import AppScreen from './AppScreen'
+import Aura from '../Aura'
+import { FileIcon, GithubIcon, LinkedinIcon, MailIcon } from '../icons'
 
 const PER_PAGE = 20 // 4 columns × 5 rows
+const SOON = Array.from({ length: 4 }, (_, i) => i)
 
 const chunk = (arr, n) => Array.from({ length: Math.max(1, Math.ceil(arr.length / n)) }, (_, i) => arr.slice(i * n, i * n + n))
 
@@ -20,14 +22,13 @@ const pop = {
   }),
 }
 
-const I = {
-  github: 'M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z',
-  linkedin: 'M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z',
-  mail: 'M2 5.5A2.5 2.5 0 0 1 4.5 3h15A2.5 2.5 0 0 1 22 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-13Zm2.4.2 7.6 6.1 7.6-6.1-.6-.7H5l-.6.7Z',
-  file: 'M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V9h5.5L13 3.5Z',
-}
+const SOON_LINES = ['Cooking 🍳', 'Still in the oven', 'Compiling…', 'Needs more coffee ☕']
+const WAKE_LINES = ['Screen off. Battery saved, mystery preserved.', 'Locked. Tap anywhere, I will not tell anyone.', 'Zzz… tap to wake the apps.']
+const NOTES = ['1 new idea (unread)', 'Reminder: ship it', 'Another side project joined the chat', 'Your portfolio is looking good 👀']
+const WIDGET = ['The first app is mostly vibes and one working button.', 'Currently in the oven. Please do not open the oven.', 'Shipping soon, once the coffee kicks in.', 'It compiles on my machine. Working on yours.']
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
 
-function DockIcon({ label, href, path, bg, fg = '#0d0820', newTab = true }) {
+function DockIcon({ label, href, children, bg, fg = '#0d0820', newTab = true }) {
   return (
     <motion.a
       href={href}
@@ -38,11 +39,9 @@ function DockIcon({ label, href, path, bg, fg = '#0d0820', newTab = true }) {
       whileTap={{ scale: 0.9 }}
       transition={{ type: 'spring', stiffness: 400, damping: 16 }}
       className="flex aspect-square w-[52px] items-center justify-center rounded-[14px]"
-      style={{ background: bg, boxShadow: 'inset 0 1px 1px rgba(255,255,255,.5), 0 6px 14px -6px rgba(0,0,0,.6)' }}
+      style={{ background: bg, color: fg, boxShadow: 'inset 0 1px 1px rgba(255,255,255,.5), 0 6px 14px -6px rgba(0,0,0,.6)' }}
     >
-      <svg viewBox="0 0 24 24" className="h-[52%] w-[52%]" fill={fg}>
-        <path d={path} />
-      </svg>
+      <span className="block h-[54%] w-[54%]">{children}</span>
     </motion.a>
   )
 }
@@ -58,26 +57,36 @@ function Clock() {
 }
 
 /**
- * A phone whose home screen holds every project as an app. Icons pop in when `ready` turns true;
- * tapping one opens it full-screen inside the phone. `onFull(project)` asks the page for the big popup.
+ * A phone whose home screen holds the mobile apps. Icons pop in when `ready` turns true.
+ * Tapping one calls `onOpenApp(app, rect)` with the icon's on-screen box, so the page can grow the
+ * big popup out of that exact spot.
  */
-export default function PhoneShowcase({ projects, ready, onFull }) {
-  const pages = chunk(projects, PER_PAGE)
+export default function PhoneShowcase({ apps, ready, onOpenApp, onBack }) {
+  const pages = chunk(apps, PER_PAGE)
   const [page, setPage] = useState(0)
-  const [open, setOpen] = useState(null)
-  const [glow, setGlow] = useState('#b9a5ff')
-  const [size, setSize] = useState({ w: 300, h: 620 })
+  const [glow, setGlow] = useState('#ff5fa2')
+  const [width, setWidth] = useState(300)
   const screenRef = useRef(null)
   const dragging = useRef(false)
+  const [asleep, setAsleep] = useState(false)
+  const [soonLine, setSoonLine] = useState(0)
+  const [toast, setToast] = useState('')
+  const [wake] = useState(() => pick(WAKE_LINES))
+  const flash = (t) => setToast(t)
+  useEffect(() => {
+    if (!toast) return
+    const id = setTimeout(() => setToast(''), 1800)
+    return () => clearTimeout(id)
+  }, [toast])
 
-  // paging: a motion value so drag, buttons and dots all drive the same position
+  // paging: one motion value so drag, buttons and dots all drive the same position
   const x = useMotionValue(0)
   const pageW = useRef(0)
   useEffect(() => {
     const el = screenRef.current
     const ro = new ResizeObserver(() => {
       pageW.current = el.offsetWidth
-      setSize({ w: el.offsetWidth, h: el.offsetHeight })
+      setWidth(el.offsetWidth)
       x.set(-page * el.offsetWidth)
     })
     ro.observe(el)
@@ -98,12 +107,9 @@ export default function PhoneShowcase({ projects, ready, onFull }) {
     else setPage(next)
   }
 
-  const openApp = (e, project) => {
+  const openApp = (e, app) => {
     if (dragging.current) return
-    const sr = screenRef.current.getBoundingClientRect()
-    const k = sr.width / screenRef.current.offsetWidth || 1
-    const tr = e.currentTarget.querySelector('[data-tile]').getBoundingClientRect()
-    setOpen({ project, origin: { x: (tr.left - sr.left) / k, y: (tr.top - sr.top) / k, w: tr.width / k, h: tr.height / k } })
+    onOpenApp(app, e.currentTarget.querySelector('[data-tile]').getBoundingClientRect())
   }
 
   // the phone leans toward the cursor
@@ -121,15 +127,11 @@ export default function PhoneShowcase({ projects, ready, onFull }) {
     my.set(0)
   }
 
+  const empty = apps.length === 0
+
   return (
     <div onMouseMove={onMove} onMouseLeave={onLeave} style={{ perspective: 1400 }} className="relative">
-      {/* light behind the phone, tinted by the app under the cursor */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute -inset-10 rounded-full blur-3xl"
-        animate={{ backgroundColor: glow, opacity: ready ? 0.3 : 0 }}
-        transition={{ duration: 0.7 }}
-      />
+      <Aura tint={glow} on={ready} />
 
       <motion.div animate={{ y: [0, -9, 0] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}>
         <motion.div
@@ -140,48 +142,46 @@ export default function PhoneShowcase({ projects, ready, onFull }) {
             aria-hidden
             className="absolute inset-0 rounded-[46px]"
             style={{
-              background: 'linear-gradient(145deg,#4a4068 0%,#17112a 38%,#2d2547 100%)',
-              boxShadow: '0 60px 120px -30px rgba(0,0,0,.85), inset 0 0 0 1.5px rgba(255,255,255,.14)',
+              background: 'linear-gradient(145deg,#5a4e84 0%,#1b1432 38%,#3a3060 100%)',
+              boxShadow: '0 60px 120px -30px rgba(0,0,0,.85), 0 0 60px -10px rgba(255,95,162,.45), inset 0 0 0 1.5px rgba(255,255,255,.2)',
             }}
           />
           {/* side buttons */}
-          <span aria-hidden className="absolute -left-[3px] top-[18%] h-8 w-[3px] rounded-l bg-[#2d2547]" />
-          <span aria-hidden className="absolute -left-[3px] top-[26%] h-12 w-[3px] rounded-l bg-[#2d2547]" />
-          <span aria-hidden className="absolute -right-[3px] top-[24%] h-16 w-[3px] rounded-r bg-[#2d2547]" />
+          <button aria-label="Volume up" data-cursor="Vol +" onClick={() => flash('🔊 Volume: Maximum chaos')} className="absolute -left-[5px] top-[26%] h-12 w-[6px] rounded-l bg-[#3a3060] transition hover:bg-[#6a5aa8] active:translate-x-0.5" />
+          <button aria-label="Volume down" data-cursor="Vol –" onClick={() => flash('🔈 Volume: Library mode')} className="absolute -left-[5px] top-[34%] h-12 w-[6px] rounded-l bg-[#3a3060] transition hover:bg-[#6a5aa8] active:translate-x-0.5" />
+          <button aria-label={asleep ? 'Wake phone' : 'Lock phone'} data-cursor={asleep ? 'Wake' : 'Lock'} onClick={() => setAsleep((v) => !v)} className="absolute -right-[5px] top-[26%] h-16 w-[6px] rounded-r bg-[#3a3060] transition hover:bg-[#6a5aa8] active:-translate-x-0.5" />
 
-          <div ref={screenRef} className="relative h-full w-full overflow-hidden rounded-[38px] bg-[#0b0716]">
+          <div ref={screenRef} className="relative h-full w-full overflow-hidden rounded-[38px] bg-[#130a2e]">
             {/* wallpaper */}
             <div
               aria-hidden
               className="absolute inset-0"
-              style={{ background: 'radial-gradient(120% 80% at 20% 0%, #4b2f86 0%, transparent 60%), radial-gradient(100% 70% at 100% 100%, #7a2f64 0%, transparent 62%), #0e0820' }}
+              style={{
+                background:
+                  'radial-gradient(120% 80% at 15% 0%, #7a3cff 0%, transparent 62%), radial-gradient(100% 75% at 100% 100%, #ff3d81 0%, transparent 60%), radial-gradient(80% 60% at 0% 100%, #00c9a0 0%, transparent 65%), #130a2e',
+              }}
             />
             <motion.div
               aria-hidden
-              className="absolute -left-10 top-1/4 h-56 w-56 rounded-full bg-[#8ef0d0]/20 blur-3xl"
+              className="absolute -left-10 top-1/4 h-56 w-56 rounded-full bg-[#8ef0d0]/25 blur-3xl"
               animate={{ x: [0, 60, 0], y: [0, 40, 0] }}
               transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
             />
             <motion.div
               aria-hidden
-              className="absolute -right-12 top-[55%] h-60 w-60 rounded-full bg-[#ffb88c]/20 blur-3xl"
+              className="absolute -right-12 top-[55%] h-60 w-60 rounded-full bg-[#ffb88c]/25 blur-3xl"
               animate={{ x: [0, -50, 0], y: [0, -50, 0] }}
               transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
             />
 
-            {/* home screen (recedes while an app is open) */}
-            <motion.div
-              className="absolute inset-0 flex flex-col"
-              animate={open ? { scale: 0.9, opacity: 0.45, filter: 'blur(5px)' } : { scale: 1, opacity: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
-            >
-              <div className="h-[52px] shrink-0" />
+            <div className="absolute inset-0 flex flex-col">
+              <div className="h-[74px] shrink-0" />
 
               <div className="relative min-h-0 flex-1 overflow-hidden">
                 <motion.div
                   style={{ x, width: `${pages.length * 100}%` }}
                   drag={pages.length > 1 ? 'x' : false}
-                  dragConstraints={{ left: -(pages.length - 1) * size.w, right: 0 }}
+                  dragConstraints={{ left: -(pages.length - 1) * width, right: 0 }}
                   dragElastic={0.18}
                   dragMomentum={false}
                   onDragStart={() => (dragging.current = true)}
@@ -196,32 +196,77 @@ export default function PhoneShowcase({ projects, ready, onFull }) {
                       className="grid h-full shrink-0 grid-cols-4 content-start gap-y-1 px-3"
                       style={{ width: `${100 / pages.length}%`, gridTemplateRows: 'repeat(5, minmax(0, 1fr))' }}
                     >
-                      {list.map((p, i) => (
-                        <motion.button
-                          key={p.title}
-                          type="button"
-                          custom={i}
-                          variants={pop}
-                          whileHover={{ scale: 1.14, y: -4 }}
-                          whileTap={{ scale: 0.86 }}
-                          onHoverStart={() => setGlow(p.accent)}
-                          onClick={(e) => openApp(e, p)}
-                          aria-label={`Open ${p.title}`}
-                          data-cursor="Open"
-                          className="flex min-h-0 flex-col items-center justify-start gap-1 pt-1 outline-none"
-                        >
-                          <div className="relative w-[72%] max-w-[62px]">
-                            <AppIcon project={p} />
-                            {p.isNew && (
-                              <span className="absolute -right-2 -top-1.5 rounded-full bg-[#ff3b5c] px-1.5 text-[7px] font-bold leading-[13px] text-white shadow-md">NEW</span>
-                            )}
-                          </div>
-                          <span className="w-full truncate px-0.5 text-center text-[10px] font-medium leading-tight text-white/90">{p.title}</span>
-                        </motion.button>
-                      ))}
+                      {empty
+                        ? SOON.map((i) => (
+                            <motion.button
+                              key={i}
+                              type="button"
+                              custom={i}
+                              variants={pop}
+                              whileHover={{ scale: 1.1, rotate: i % 2 ? 4 : -4 }}
+                              whileTap={{ scale: 0.86 }}
+                              onClick={() => flash(SOON_LINES[i % SOON_LINES.length])}
+                              aria-label="Coming soon"
+                              data-cursor="Soon"
+                              className="flex min-h-0 flex-col items-center justify-start gap-1 pt-1 outline-none"
+                            >
+                              <div className="flex aspect-square w-[72%] max-w-[62px] items-center justify-center rounded-[23%] border-2 border-dashed border-white/45 bg-white/10 text-xl text-white/70">
+                                +
+                              </div>
+                              <span className="w-full truncate px-0.5 text-center text-[10px] font-medium leading-tight text-white/70">Soon</span>
+                            </motion.button>
+                          ))
+                        : list.map((p, i) => (
+                            <motion.button
+                              key={p.title}
+                              type="button"
+                              custom={i}
+                              variants={pop}
+                              whileHover={{ scale: 1.14, y: -4 }}
+                              whileTap={{ scale: 0.86 }}
+                              onHoverStart={() => setGlow(p.accent)}
+                              onClick={(e) => openApp(e, p)}
+                              aria-label={`Open ${p.title}`}
+                              data-cursor="Open"
+                              className="flex min-h-0 flex-col items-center justify-start gap-1 pt-1 outline-none"
+                            >
+                              <div className="relative w-[72%] max-w-[62px]">
+                                <AppIcon project={p} />
+                                {p.isNew && (
+                                  <span className="absolute -right-2 -top-1.5 rounded-full bg-[#ff3b5c] px-1.5 text-[7px] font-bold leading-[13px] text-white shadow-md">NEW</span>
+                                )}
+                              </div>
+                              <span className="w-full truncate px-0.5 text-center text-[10px] font-medium leading-tight text-white/90">{p.title}</span>
+                            </motion.button>
+                          ))}
                     </motion.div>
                   ))}
                 </motion.div>
+                {empty && (
+                  <motion.button
+                    type="button"
+                    initial={{ opacity: 0, y: 24, scale: 0.9 }}
+                    animate={ready ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 24, scale: 0.9 }}
+                    transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.6 }}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => setSoonLine((n) => (n + 1) % WIDGET.length)}
+                    data-cursor="Tap"
+                    className="absolute inset-x-4 top-[30%] rounded-3xl border border-white/20 bg-white/15 px-4 py-4 text-left backdrop-blur-xl"
+                  >
+                    <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">
+                      <motion.span animate={{ rotate: [0, 18, -12, 0] }} transition={{ duration: 2.4, repeat: Infinity }}>
+                        🚧
+                      </motion.span>
+                      Under construction
+                    </span>
+                    <span className="mt-2 block font-display text-[17px] font-semibold leading-snug text-white">{WIDGET[soonLine]}</span>
+                    <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-white/20">
+                      <motion.span className="block h-full rounded-full bg-gradient-to-r from-peach via-mint to-rose" animate={{ width: ['18%', '72%', '46%', '88%'] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }} />
+                    </span>
+                    <span className="mt-2 block text-[10px] text-white/55">Tap for another status update</span>
+                  </motion.button>
+                )}
               </div>
 
               {/* page dots */}
@@ -240,33 +285,27 @@ export default function PhoneShowcase({ projects, ready, onFull }) {
 
               {/* dock */}
               <motion.div
-                className="mx-3 mb-3 mt-1 flex shrink-0 items-center justify-around rounded-[26px] border border-white/10 bg-white/10 px-2 py-2.5 backdrop-blur-xl"
+                className="mx-3 mb-3 mt-1 flex shrink-0 items-center justify-around rounded-[26px] border border-white/15 bg-white/15 px-2 py-2.5 backdrop-blur-xl"
                 initial={{ y: 60, opacity: 0 }}
                 animate={ready ? { y: 0, opacity: 1 } : { y: 60, opacity: 0 }}
                 transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.1 }}
               >
-                <DockIcon label="GitHub" href={profile.github} path={I.github} bg="linear-gradient(150deg,#f3efff,#b9a5ff)" />
-                <DockIcon label="LinkedIn" href={profile.linkedin} path={I.linkedin} bg="linear-gradient(150deg,#59a8ff,#0a66c2)" fg="#fff" />
-                <DockIcon label="Mail" href={`mailto:${profile.email}`} path={I.mail} bg="linear-gradient(150deg,#ffd0b0,#ff8fb1)" newTab={false} />
-                <DockIcon label="Resume" href={profile.resume} path={I.file} bg="linear-gradient(150deg,#b8fbe6,#4fd6ac)" />
+                <DockIcon label="GitHub" href={profile.github} bg="linear-gradient(150deg,#f3efff,#b9a5ff)">
+                  <GithubIcon />
+                </DockIcon>
+                <DockIcon label="LinkedIn" href={profile.linkedin} bg="linear-gradient(150deg,#59a8ff,#0a66c2)" fg="#fff">
+                  <LinkedinIcon />
+                </DockIcon>
+                <DockIcon label="Mail" href={`mailto:${profile.email}`} bg="linear-gradient(150deg,#ffe3cf,#ff9bb8)" newTab={false}>
+                  <MailIcon flap="#ffd9c4" />
+                </DockIcon>
+                <DockIcon label="Resume" href={profile.resume} bg="linear-gradient(150deg,#b8fbe6,#4fd6ac)">
+                  <FileIcon fold="#b8fbe6" />
+                </DockIcon>
               </motion.div>
-            </motion.div>
+            </div>
 
-            {/* the app that is open */}
-            <AnimatePresence>
-              {open && (
-                <AppScreen
-                  key={open.project.title}
-                  project={open.project}
-                  origin={open.origin}
-                  size={size}
-                  onClose={() => setOpen(null)}
-                  onFull={() => onFull(open.project)}
-                />
-              )}
-            </AnimatePresence>
-
-            {/* status bar + dynamic island, always on top */}
+            {/* status bar + dynamic island */}
             <div className="pointer-events-none absolute inset-x-0 top-0 z-40 flex h-11 items-start justify-between px-7 pt-[14px] text-[11px] font-semibold text-white">
               <Clock />
               <span className="flex items-center gap-1.5">
@@ -281,27 +320,58 @@ export default function PhoneShowcase({ projects, ready, onFull }) {
                 </span>
               </span>
             </div>
-            <motion.div
-              aria-hidden
-              className="pointer-events-none absolute left-1/2 top-2.5 z-50 flex -translate-x-1/2 items-center justify-center overflow-hidden rounded-full bg-black"
-              animate={{ width: open ? 168 : 86, height: open ? 32 : 24 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-            >
-              <AnimatePresence>
-                {open && (
-                  <motion.span
-                    key="label"
-                    initial={{ opacity: 0, scale: 0.6 }}
-                    animate={{ opacity: 1, scale: 1, transition: { delay: 0.12 } }}
-                    exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.1 } }}
-                    className="flex items-center gap-1.5 px-3 text-[10px] font-semibold text-white"
-                  >
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: open.project.accent }} />
-                    <span className="truncate">{open.project.title}</span>
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </motion.div>
+            <motion.button
+              aria-label="Dynamic island"
+              data-cursor="Poke"
+              onClick={() => flash(pick(NOTES))}
+              whileTap={{ scaleX: 1.35 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+              className="absolute left-1/2 top-2.5 z-50 h-6 w-[86px] -translate-x-1/2 rounded-full bg-black"
+            />
+
+            <AnimatePresence>
+              {toast && (
+                <motion.div
+                  key={toast}
+                  initial={{ opacity: 0, y: -14, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="pointer-events-none absolute inset-x-5 top-12 z-[60] rounded-2xl border border-white/20 bg-black/75 px-3 py-2 text-center text-[11px] text-white backdrop-blur-md"
+                >
+                  {toast}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {onBack && (
+              <button
+                onClick={onBack}
+                data-cursor="Browser"
+                className="absolute left-1/2 top-[46px] z-30 -translate-x-1/2 rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 text-[9px] font-semibold tracking-wide text-white backdrop-blur-md transition hover:bg-white/30"
+              >
+                ↺ Browser
+              </button>
+            )}
+
+            <AnimatePresence>
+              {asleep && (
+                <motion.button
+                  key="lock"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setAsleep(false)}
+                  data-cursor="Wake"
+                  aria-label="Wake phone"
+                  className="absolute inset-0 z-[55] flex flex-col items-center justify-center gap-3 bg-black px-8 text-center text-white"
+                >
+                  <span className="font-display text-6xl font-bold tracking-tight">
+                    <Clock />
+                  </span>
+                  <span className="text-[12px] leading-relaxed text-white/70">{wake}</span>
+                </motion.button>
+              )}
+            </AnimatePresence>
           </div>
         </motion.div>
       </motion.div>

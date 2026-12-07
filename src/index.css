@@ -49,6 +49,17 @@ html.lenis body {
   body.has-cursor * {
     cursor: none !important;
   }
+  /* In full screen only the browser window is drawn, so the custom cursor (which lives outside it) vanishes. Give the real one back. */
+  body.has-cursor .bsc-frame:fullscreen,
+  body.has-cursor .bsc-frame:fullscreen * {
+    cursor: auto !important;
+  }
+  body.has-cursor .bsc-frame:fullscreen :is(button, a, [role='tab'], label, summary) {
+    cursor: pointer !important;
+  }
+  body.has-cursor .bsc-frame:fullscreen input {
+    cursor: text !important;
+  }
 }
 
 .stroke-text {

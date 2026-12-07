@@ -4,8 +4,11 @@ import { motion } from 'motion/react'
 import MediaCarousel from './MediaCarousel'
 import { lockScroll } from '../lib/scrollLock'
 
-/** Popup with the project's photos/videos, full details and links. Esc or click outside to close. */
-export default function ProjectModal({ project, onClose }) {
+/**
+ * Popup with the project's photos/videos, full details and links. Esc or click outside to close.
+ * `origin` ({x, y}: where it was tapped, in screen pixels) makes it grow out of that spot and shrink back into it.
+ */
+export default function ProjectModal({ project, origin, onClose }) {
   useEffect(() => {
     const unlock = lockScroll()
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -15,6 +18,10 @@ export default function ProjectModal({ project, onClose }) {
       window.removeEventListener('keydown', onKey)
     }
   }, [onClose])
+
+  const from = origin
+    ? { opacity: 0, x: origin.x - window.innerWidth / 2, y: origin.y - window.innerHeight / 2, scale: 0.1 }
+    : { opacity: 0, x: 0, y: 36, scale: 0.96 }
 
   const items = project.media?.length ? project.media : [{ type: 'image', src: project.image }]
   const links = project.links || (project.link ? [project.link] : [])
@@ -30,10 +37,9 @@ export default function ProjectModal({ project, onClose }) {
       className="fixed inset-0 z-[150] flex items-center justify-center bg-black/85 p-4"
     >
       <motion.div
-        initial={{ opacity: 0, y: 40, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 30, scale: 0.97 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        initial={from}
+        animate={{ opacity: 1, x: 0, y: 0, scale: 1, transition: origin ? { type: 'spring', stiffness: 170, damping: 23, mass: 0.9 } : { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
+        exit={{ ...from, transition: origin ? { duration: 0.35, ease: [0.32, 0.72, 0, 1] } : { duration: 0.3 } }}
         onClick={(e) => e.stopPropagation()}
         data-lenis-prevent
         className="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-white/15 p-5 md:p-9"

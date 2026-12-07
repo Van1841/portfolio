@@ -1,15 +1,18 @@
-// Pulls every public repo of the GitHub user in github.config.json into src/github-repos.json,
-// so they show up as apps on the phone in the Work section.
+// Pulls ONLY the repos you choose from GitHub into src/github-repos.json (nothing is added on its own).
 //
-//   npm run sync                  one command, fresh list
+// Choose a repo in either way:
+//   1. put its name in github.config.json  → "include": { "web": ["my-repo"], "mobile": ["my-app"] }
+//   2. or add the GitHub topic `portfolio` (shows in the browser) / `portfolio-mobile` (shows on the phone)
+//
+//   npm run sync                  fetch the chosen repos
 //   GITHUB_TOKEN=... npm run sync only needed if you hit the 60 requests/hour anonymous limit
 //
-// Runs automatically before every `npm run build` (so each Vercel / Amplify deploy picks up new repos).
-// It never fails the build: if GitHub is unreachable the last saved list is kept.
+// Runs automatically before every `npm run build`. It never fails the build: if GitHub is unreachable
+// the last saved list is kept.
 //
 // What it reads per repo: name, description, homepage (live link), language, topics, stars, dates,
 // plus the README's first real paragraph, a features list and the first screenshot.
-// Name a repo `day-07-weather-app` (or give it the `30-days-30-apps` topic) and it becomes a challenge app.
+// Name a repo `day-07-weather-app` (or give it the `30-days-30-apps` topic) and it counts as a challenge app.
 
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -27,7 +30,11 @@ const headers = {
 }
 
 const lc = (s) => String(s || '').toLowerCase()
-const skip = new Set((cfg.exclude || []).map(lc))
+const pickNames = {
+  web: new Set((cfg.include?.web || []).map(lc)),
+  mobile: new Set((cfg.include?.mobile || []).map(lc)),
+}
+const pickTopic = { web: lc(cfg.topics?.web || 'portfolio'), mobile: lc(cfg.topics?.mobile || 'portfolio-mobile') }
 const challengeTopics = new Set((cfg.challengeTopics || []).map(lc))
 
 async function fetchText(url, ms = 15000) {
@@ -163,17 +170,17 @@ async function pool(items, size, fn) {
 
 async function main() {
   const raw = await listRepos()
-  const keep = raw.filter(
-    (r) =>
-      !r.private &&
-      !r.disabled &&
-      (cfg.includeForks || !r.fork) &&
-      (cfg.includeArchived || !r.archived) &&
-      !skip.has(lc(r.name)) &&
-      lc(r.name) !== lc(USER),
-  )
+  // a repo is only used if you picked it: by name in the config, or by its GitHub topic
+  const kindOf = (r) => {
+    const n = lc(r.name)
+    const t = (r.topics || []).map(lc)
+    if (pickNames.mobile.has(n) || t.includes(pickTopic.mobile)) return 'mobile'
+    if (pickNames.web.has(n) || t.includes(pickTopic.web)) return 'web'
+    return null
+  }
+  const keep = raw.filter((r) => !r.private && !r.disabled && !r.archived && kindOf(r)).map((r) => ({ r, kind: kindOf(r) }))
 
-  const repos = await pool(keep, 6, async (r) => {
+  const repos = await pool(keep, 6, async ({ r, kind }) => {
     const { day, title } = nameInfo(r.name)
     const topics = r.topics || []
     const challenge = day != null || topics.some((t) => challengeTopics.has(lc(t)))
@@ -183,6 +190,7 @@ async function main() {
       if (md) info = readmeInfo(md, r.owner.login, r.name)
     }
     return {
+      kind,
       name: r.name,
       title,
       url: r.html_url,
@@ -200,9 +208,12 @@ async function main() {
   })
 
   repos.sort((a, b) => new Date(b.pushedAt) - new Date(a.pushedAt))
-  const data = { generatedAt: new Date().toISOString(), username: USER, repos }
+  const web = repos.filter((r) => r.kind === 'web')
+  const mobile = repos.filter((r) => r.kind === 'mobile')
+  const data = { generatedAt: new Date().toISOString(), username: USER, web, mobile }
   await writeFile(outPath, JSON.stringify(data, null, 2) + '\n')
-  console.log(`[sync-github] ${repos.length} repos from github.com/${USER} (${raw.length - keep.length} skipped) → src/github-repos.json`)
+  console.log(`[sync-github] ${web.length} web + ${mobile.length} mobile chosen from ${raw.length} repos on github.com/${USER} → src/github-repos.json`)
+  if (!web.length && !mobile.length) console.log('[sync-github] nothing chosen yet. Add repo names to github.config.json ("include") or give a repo the topic `portfolio` / `portfolio-mobile`.')
 }
 
 try {
@@ -211,9 +222,9 @@ try {
   console.warn(`[sync-github] could not reach GitHub: ${err.message}`)
   try {
     const old = JSON.parse(await readFile(outPath, 'utf8'))
-    console.warn(`[sync-github] keeping the saved list (${old.repos?.length ?? 0} repos).`)
+    console.warn(`[sync-github] keeping the saved list (${(old.web?.length ?? 0) + (old.mobile?.length ?? 0)} repos).`)
   } catch {
-    await writeFile(outPath, JSON.stringify({ generatedAt: null, username: USER, repos: [] }, null, 2) + '\n')
+    await writeFile(outPath, JSON.stringify({ generatedAt: null, username: USER, web: [], mobile: [] }, null, 2) + '\n')
     console.warn('[sync-github] no saved list yet, wrote an empty one. Run `npm run sync` again when online.')
   }
 }

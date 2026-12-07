@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
-import { featuredCount, projects, syncedAt } from '../data'
+import { featuredCount, mobileApps, projects } from '../data'
 import { useVoiceSection } from '../lib/VoiceContext'
 import Chapter from './Chapter'
 import ProjectModal from './ProjectModal'
 import PhoneShowcase from './phone/PhoneShowcase'
+import BrowserShowcase from './browser/BrowserShowcase'
 
 /** Browser-style frame. Shows the screenshot if it exists, otherwise an animated mock. */
 function MockFrame({ project }) {
@@ -88,7 +89,7 @@ function Panel({ project, index, total, onOpen, stacked = false }) {
   return (
     <div className={stacked ? 'w-full px-5' : 'flex h-screen w-screen shrink-0 items-center px-5 md:px-10'}>
       <div className={`mx-auto grid w-full max-w-7xl items-center gap-5 md:grid-cols-[1.15fr_1fr] md:gap-14 ${stacked ? '' : 'pb-14 pt-32 md:pb-0 md:pt-16'}`}>
-        <div onClick={() => onOpen(project)} data-cursor="Open" className="w-full">
+        <div onClick={(e) => onOpen(project, e.currentTarget.getBoundingClientRect())} data-cursor="Open" className="w-full">
           <MockFrame project={project} />
         </div>
 
@@ -123,7 +124,7 @@ function Panel({ project, index, total, onOpen, stacked = false }) {
 
           <div className="mt-5 flex flex-wrap items-center gap-3 md:mt-8">
             <button
-              onClick={() => onOpen(project)}
+              onClick={(e) => onOpen(project, e.currentTarget.getBoundingClientRect())}
               data-cursor="Open"
               className="btn-sweep rounded-full px-6 py-3 text-sm text-ink"
               style={{ background: project.accent, '--sweep': '#fff' }}
@@ -154,33 +155,58 @@ function CountTo({ to, go }) {
   const [n, setN] = useState(0)
   useEffect(() => {
     if (!go) return setN(0)
-    const c = animate(0, to, { duration: 1.6, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => setN(Math.round(v)) })
+    const c = animate(0, to, { duration: 1.4, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => setN(Math.round(v)) })
     return () => c.stop()
   }, [go, to])
   return n
 }
 
-/** words next to the phone */
-function AllAppsText({ ready }) {
-  const n = projects.length
-  const challenge = projects.filter((p) => p.challenge).length
-  const synced = syncedAt ? new Date(syncedAt).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
+const Eyebrow = ({ children }) => <div className="font-mono text-[11px] tracking-wide text-white/50">{children}</div>
+const H3 = ({ children }) => (
+  <h3 className="mt-3 font-display text-[clamp(1.9rem,3.5vw,3.3rem)] font-medium leading-[1.06] tracking-tight">{children}</h3>
+)
+const Pill = ({ onClick, children }) => (
+  <button onClick={onClick} data-cursor="Flip" className="btn-sweep mt-6 rounded-full border border-white/25 px-5 py-2.5 text-sm text-white/90" style={{ '--sweep': '#fff' }}>
+    {children}
+  </button>
+)
+
+/** words beside the browser */
+function BrowserText({ onNext }) {
   return (
     <div className="max-w-md">
-      <div className="font-mono text-[11px] tracking-wide text-white/50">
-        <span className="text-peach">All apps</span>
-        {synced && <> · synced from GitHub {synced}</>}
-      </div>
-      <h3 className="mt-3 font-display text-[clamp(2.3rem,4.6vw,4.2rem)] font-medium leading-[1.03] tracking-tight">
-        <span className="grad-text">
-          <CountTo to={n} go={ready} />
-        </span>{' '}
-        apps,
-        <br />
-        one home screen.
-      </h3>
+      <Eyebrow>
+        <span className="text-peach">All projects</span> · {projects.length} open tabs
+      </Eyebrow>
+      <H3>
+        Check out the <span className="grad-text">browser tabs</span> to view all my projects.
+      </H3>
+      <p className="mt-4 text-[15px] leading-relaxed text-white/60">Every tab is a project. Open one, close one, or grab a shortcut from the new-tab page.</p>
+      {onNext && <Pill onClick={onNext}>See my mobile apps ↻</Pill>}
+    </div>
+  )
+}
+
+/** words beside the phone */
+function PhoneText({ ready, onBack }) {
+  const n = mobileApps.length
+  const challenge = mobileApps.filter((p) => p.challenge).length
+  return (
+    <div className="max-w-md">
+      <Eyebrow>
+        <span className="text-peach">Mobile apps</span>
+        {n > 0 && (
+          <>
+            {' '}
+            · <CountTo to={n} go={ready} /> shipped
+          </>
+        )}
+      </Eyebrow>
+      <H3>
+        …and these are my <span className="grad-text">mobile apps</span>.
+      </H3>
       <p className="mt-4 text-[15px] leading-relaxed text-white/60">
-        Tap any icon and it opens right inside the phone. Swipe for more pages. Every public repo on my GitHub lands here on its own.
+        {n > 0 ? 'Tap an app and it opens up big. Swipe the home screen for more pages.' : 'The first ones are on the way. They will land right here, on this home screen.'}
       </p>
       {challenge > 0 && (
         <div className="mt-6">
@@ -198,6 +224,7 @@ function AllAppsText({ ready }) {
           </div>
         </div>
       )}
+      {onBack && <Pill onClick={onBack}>↺ Back to the browser</Pill>}
     </div>
   )
 }
@@ -216,70 +243,112 @@ function useIsMobile() {
 }
 
 // How the pinned scroll is spent (in screen heights):
-const TRAVEL_PER_PANEL = 70 // sliding sideways through the featured projects
-const SWAP = 100 //           the reel blurs away while the phone rises and straightens
-const HOLD = 70 //            phone stays put so it can be played with
+const TRAVEL_PER_PANEL = 45 // sliding sideways through the featured projects
+const SWAP = 70 //            reel blurs away while the browser rises and straightens
+const HOLD1 = 35 //           browser stays put so its tabs can be played with
+const FLIP = 70 //            browser revolves around and turns into the phone
+const HOLD2 = 40 //           phone stays put
 
 export default function Projects() {
   const mobile = useIsMobile()
   const section = useVoiceSection('projects')
   const [open, setOpen] = useState(null)
+  const openProject = (project, rect) => setOpen({ project, origin: rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null })
   const featured = projects.slice(0, Math.min(featuredCount, projects.length))
   const F = featured.length
 
   const outer = useRef(null)
   const travel = Math.max((F - 1) * TRAVEL_PER_PANEL, 15)
-  const span = travel + SWAP + HOLD
+  const span = travel + SWAP + HOLD1 + FLIP + HOLD2
   const a = travel / span
   const b = (travel + SWAP) / span
+  const c = (travel + SWAP + HOLD1) / span
+  const d = (travel + SWAP + HOLD1 + FLIP) / span
   const { scrollYProgress: p } = useScroll({ target: outer, offset: ['start start', 'end end'] })
 
   // 1) reel slides sideways
   const reelX = useSpring(useTransform(p, [0, a], [0, -(F - 1) * 100]), { stiffness: 120, damping: 28, mass: 0.4 })
   const reelXvw = useTransform(reelX, (v) => `${v}vw`)
-  // 2) reel leaves, phone arrives
+  // 2) reel leaves, browser arrives
   const q = useSpring(useTransform(p, [a, b], [0, 1]), { stiffness: 110, damping: 26, mass: 0.5 })
   const reelOpacity = useTransform(q, [0, 0.6], [1, 0])
   const reelScale = useTransform(q, [0, 1], [1, 0.86])
   const reelBlur = useTransform(q, [0, 1], ['blur(0px)', 'blur(14px)'])
   const reelVis = useTransform(q, (v) => (v > 0.98 ? 'hidden' : 'visible'))
   const reelPE = useTransform(q, (v) => (v > 0.25 ? 'none' : 'auto'))
-  const phoneY = useTransform(q, [0, 1], ['110vh', '0vh'])
-  const phoneRX = useTransform(q, [0, 1], [52, 0])
-  const phoneRZ = useTransform(q, [0, 1], [-12, 0])
-  const phoneScale = useTransform(q, [0, 1], [0.7, 1])
-  const phoneOpacity = useTransform(q, [0, 0.3], [0, 1])
-  const phonePE = useTransform(q, (v) => (v > 0.6 ? 'auto' : 'none'))
-  const textOpacity = useTransform(q, [0.55, 1], [0, 1])
+  const stageY = useTransform(q, [0, 1], ['110vh', '0vh'])
+  const stageRX = useTransform(q, [0, 1], [52, 0])
+  const stageRZ = useTransform(q, [0, 1], [-12, 0])
+  const stageScale = useTransform(q, [0, 1], [0.7, 1])
+  const stageOpacity = useTransform(q, [0, 0.3], [0, 1])
+  const stagePE = useTransform(q, (v) => (v > 0.6 ? 'auto' : 'none'))
+  const textIn = useTransform(q, [0.55, 1], [0, 1])
   const textX = useTransform(q, [0.4, 1], [-70, 0])
+  // 3) browser revolves into the phone
+  const f = useSpring(useTransform(p, [c, d], [0, 1]), { stiffness: 110, damping: 26, mass: 0.5 })
+  const flipDeg = useTransform(f, [0, 1], [0, 180])
+  const flipScale = useTransform(f, [0, 0.5, 1], [1, 0.8, 1])
+  const browserPE = useTransform(f, (v) => (v < 0.5 ? 'auto' : 'none'))
+  const phonePE = useTransform(f, (v) => (v > 0.5 ? 'auto' : 'none'))
+  const text1 = useTransform(f, [0, 0.35], [1, 0])
+  const text2 = useTransform(f, [0.6, 1], [0, 1])
+  const text1PE = useTransform(f, (v) => (v < 0.5 ? 'auto' : 'none'))
+  const text2PE = useTransform(f, (v) => (v > 0.5 ? 'auto' : 'none'))
   const barW = useTransform(p, [0, 1], ['0%', '100%'])
 
-  // icons pop once the phone has landed; they pop again if you scroll back and return
-  const [ready, setReady] = useState(false)
+  // tabs / icons pop once their side has landed; they pop again if you scroll back and return
+  const [browserReady, setBrowserReady] = useState(false)
+  const [phoneReady, setPhoneReady] = useState(false)
   useMotionValueEvent(q, 'change', (v) => {
-    if (v > 0.82) setReady(true)
-    else if (v < 0.25) setReady(false)
+    if (v > 0.82) setBrowserReady(true)
+    else if (v < 0.25) setBrowserReady(false)
+  })
+  useMotionValueEvent(f, 'change', (v) => {
+    if (v > 0.8) setPhoneReady(true)
+    else if (v < 0.2) setPhoneReady(false)
   })
 
+  // buttons that scroll to the browser / phone stage
+  const scrollToStage = (offsetVh) => {
+    const top = outer.current.getBoundingClientRect().top + window.scrollY
+    const y = top + (offsetVh / 100) * window.innerHeight
+    if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1.6 })
+    else window.scrollTo({ top: y, behavior: 'smooth' })
+  }
+  const toPhone = () => scrollToStage(travel + SWAP + HOLD1 + FLIP)
+  const toBrowser = () => scrollToStage(travel + SWAP + 5)
+
+  const browserRef = useRef(null)
   const phoneRef = useRef(null)
+  const browserSeen = useInView(browserRef, { once: true, amount: 0.3 })
   const phoneSeen = useInView(phoneRef, { once: true, amount: 0.35 })
+
+  const modal = <AnimatePresence>{open && <ProjectModal project={open.project} origin={open.origin} onClose={() => setOpen(null)} />}</AnimatePresence>
 
   if (mobile) {
     return (
-      <section id="work" ref={section} className="relative py-12">
+      <section id="work" ref={section} className="relative overflow-x-clip py-12">
         <div className="px-5">
           <Chapter id="projects" num="03" title="Selected work" />
         </div>
         <div className="mt-8 flex flex-col gap-14">
           {featured.map((pr, i) => (
-            <Panel key={pr.title} project={pr} index={i} total={F} onOpen={setOpen} stacked />
+            <Panel key={pr.title} project={pr} index={i} total={F} onOpen={openProject} stacked />
           ))}
         </div>
-        <div ref={phoneRef} className="mt-20 flex flex-col items-center gap-10 px-5">
-          <AllAppsText ready={phoneSeen} />
-          <PhoneShowcase projects={projects} ready={phoneSeen} onFull={setOpen} />
+
+        <div ref={browserRef} className="mt-20 px-4">
+          <BrowserText />
+          <div className="mt-6 h-[560px]">
+            <BrowserShowcase projects={projects} ready={browserSeen} onFull={openProject} />
+          </div>
         </div>
-        <AnimatePresence>{open && <ProjectModal project={open} onClose={() => setOpen(null)} />}</AnimatePresence>
+
+        <div ref={phoneRef} className="mt-24 flex flex-col items-center gap-10 px-5">
+          <PhoneText ready={phoneSeen} />
+          <PhoneShowcase apps={mobileApps} ready={phoneSeen} onOpenApp={openProject} />
+        </div>
+        {modal}
       </section>
     )
   }
@@ -292,7 +361,7 @@ export default function Projects() {
             <Chapter id="projects" num="03" title="Selected work" />
           </div>
           <div className="absolute bottom-8 left-5 right-5 z-30 flex items-center gap-4 md:left-10 md:right-10">
-            <span className="w-16 font-mono text-[10px] tracking-wide text-white/50">{ready ? 'Tap an app' : 'Scroll →'}</span>
+            <span className="w-20 font-mono text-[10px] tracking-wide text-white/50">{phoneReady ? 'Tap an app' : browserReady ? 'Tap a tab' : 'Scroll →'}</span>
             <div className="h-px flex-1 bg-white/10">
               <motion.div style={{ width: barW }} className="h-full bg-gradient-to-r from-peach via-mint to-rose" />
             </div>
@@ -305,28 +374,49 @@ export default function Projects() {
           >
             <motion.div style={{ x: reelXvw }} className="flex h-full w-max">
               {featured.map((pr, i) => (
-                <Panel key={pr.title} project={pr} index={i} total={F} onOpen={setOpen} />
+                <Panel key={pr.title} project={pr} index={i} total={F} onOpen={openProject} />
               ))}
             </motion.div>
           </motion.div>
 
-          {/* the phone */}
-          <motion.div style={{ pointerEvents: phonePE, perspective: 1600 }} className="absolute inset-0 z-20 flex items-center">
-            <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-5 md:grid-cols-[1fr_auto] md:gap-16 md:px-10">
-              <motion.div style={{ opacity: textOpacity, x: textX }}>
-                <AllAppsText ready={ready} />
+          {/* browser → phone */}
+          <motion.div style={{ pointerEvents: stagePE }} className="absolute inset-0 z-20 flex items-center">
+            <div className="mx-auto grid w-full max-w-[1480px] items-center justify-items-center gap-6 px-5 lg:grid-cols-[340px_auto] lg:justify-items-start lg:gap-14 lg:px-10">
+              {/* words (two blocks stacked in one cell, swapped by the flip) */}
+              <motion.div style={{ opacity: textIn, x: textX }} className="hidden w-[340px] lg:grid">
+                <motion.div style={{ opacity: text1, pointerEvents: text1PE }} className="[grid-area:1/1]">
+                  <BrowserText onNext={toPhone} />
+                </motion.div>
+                <motion.div style={{ opacity: text2, pointerEvents: text2PE }} className="[grid-area:1/1]">
+                  <PhoneText ready={phoneReady} onBack={toBrowser} />
+                </motion.div>
               </motion.div>
+
+              {/* the revolving stage */}
               <motion.div
-                style={{ y: phoneY, rotateX: phoneRX, rotateZ: phoneRZ, scale: phoneScale, opacity: phoneOpacity, transformOrigin: '50% 100%' }}
-                className="justify-self-center md:mr-6 lg:mr-16"
+                style={{ y: stageY, rotateX: stageRX, rotateZ: stageRZ, scale: stageScale, opacity: stageOpacity, perspective: 1800, transformOrigin: '50% 100%' }}
+                className="justify-self-center"
               >
-                <PhoneShowcase projects={projects} ready={ready} onFull={setOpen} />
+                <motion.div
+                  style={{ rotateY: flipDeg, scale: flipScale, transformStyle: 'preserve-3d' }}
+                  className="relative h-[min(600px,64vh)] w-[min(92vw,760px)] lg:h-[min(640px,72vh)] lg:w-[clamp(560px,calc(100vw-600px),940px)]"
+                >
+                  <motion.div style={{ backfaceVisibility: 'hidden', pointerEvents: browserPE }} className="absolute inset-0">
+                    <BrowserShowcase projects={projects} ready={browserReady} onFull={openProject} onNext={toPhone} />
+                  </motion.div>
+                  <motion.div
+                    style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', pointerEvents: phonePE }}
+                    className="absolute inset-0 flex items-center justify-center"
+                  >
+                    <PhoneShowcase apps={mobileApps} ready={phoneReady} onOpenApp={openProject} onBack={toBrowser} />
+                  </motion.div>
+                </motion.div>
               </motion.div>
             </div>
           </motion.div>
         </div>
       </div>
-      <AnimatePresence>{open && <ProjectModal project={open} onClose={() => setOpen(null)} />}</AnimatePresence>
+      {modal}
     </section>
   )
 }

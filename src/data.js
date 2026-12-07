@@ -2,7 +2,7 @@
 //  EVERYTHING you see on the site lives here. Edit freely.
 // ─────────────────────────────────────────────────────────────
 
-import syncedRepos from './github-repos.json'
+import synced from './github-repos.json'
 import { buildProjects } from './lib/projects'
 
 export const profile = {
@@ -80,10 +80,10 @@ export const experience = [
   },
 ]
 
-// Hand-written projects (they win over anything imported from GitHub). Every other public repo on your
-// GitHub is added automatically as an app on the phone: run `npm run sync` (it also runs on every build).
-// To hand-write one: copy a block, change the fields, and (optionally) drop a screenshot into
+// Hand-written WEB projects: the browser tabs. They win over anything imported from GitHub.
+// To add one: copy a block, change the fields, and (optionally) drop a screenshot into
 // /public/projects/ and set `image`. Until then a mock frame shows.
+// To pull one from GitHub instead, see github.config.json (nothing is added unless you choose it).
 const curated = [
   {
     title: 'Coordina',
@@ -110,6 +110,7 @@ const curated = [
     title: 'Bolona',
     kicker: 'Voice-first AI learning friend · Scaler × Wispr Flow hackathon',
     date: 'Nov 2026',
+    icon: '/icons/bolona.svg', // logo taken from the live site
     image: '/projects/bolona/8.jpg',
     links: [
       { label: 'Live', href: 'https://scaler-wisprflow-hackathon.onrender.com' },
@@ -178,6 +179,8 @@ const curated = [
     title: 'Brain Sync',
     kicker: 'Same-wavelength game for friends and couples',
     date: 'Live',
+    icon: '/icons/brainsync.png', // logo taken from the live site
+    iconScale: 1.55, // the site's icon has a dark margin; zoom in past it
     image: '/projects/brainsync/1.png',
     links: [{ label: 'Live', href: 'https://brain-sync-eight.vercel.app/' }],
     tags: ['Web App', 'Multiplayer', 'QR Join', 'Daily Challenges'],
@@ -212,10 +215,26 @@ const curated = [
   },
 ]
 
-// The first `featuredCount` projects get the big scrolling showcase; all of them live on the phone.
-export const featuredCount = 2
-export const projects = buildProjects(curated, syncedRepos)
-export const syncedAt = syncedRepos.generatedAt
+// Hand-written MOBILE apps: the phone's home screen. Same fields as a project above, plus optionally
+// `icon` (an emoji or an image URL) and `day: 7` for the 30 days / 30 apps challenge. Empty for now.
+const curatedMobile = [
+  // {
+  //   title: 'My App',
+  //   kicker: 'One line about it',
+  //   date: 'Dec 2026',
+  //   image: '/projects/my-app/1.jpg',
+  //   links: [{ label: 'Play Store', href: 'https://play.google.com/store/apps/details?id=...' }],
+  //   tags: ['React Native', 'Expo'],
+  //   points: ['What it does.', 'What was hard about it.'],
+  //   media: [{ type: 'image', src: '/projects/my-app/1.jpg' }],
+  //   accent: '#ffb88c',
+  // },
+]
+
+// The first `featuredCount` projects get the big scrolling showcase; all of them are tabs in the browser.
+export const featuredCount = 3
+export const projects = buildProjects(curated, synced.web ?? [])
+export const mobileApps = buildProjects(curatedMobile, synced.mobile ?? [])
 
 export const skills = [
   { group: 'Languages & Core', items: ['Java', 'Python', 'JavaScript', 'TypeScript', 'SQL', 'DSA', 'OOPS', 'DBMS', 'OS', 'CN'] },
