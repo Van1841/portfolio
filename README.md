@@ -21,7 +21,8 @@
 - **Dotted-pixel intro.** A photo assembles itself out of dots on a black screen, then the visitor chooses *Enter with voice* or *Enter silently*. The dots scatter away from the cursor.
 - **Voice tour.** Each section plays a short clip of my own voice as you scroll to it, with live captions. Visitors can mute it any time. Missing clips simply stay silent.
 - **Hero media carousel.** A 3D coverflow of photos and a video. Drag, swipe, or click the cards on either side.
-- **Pinned horizontal project reel.** Scrolling down moves sideways through the projects. Each project opens a popup with screenshots, an in-page YouTube demo player, details and links.
+- **Featured reel, then a phone.** Scrolling down moves sideways through the first two projects, then the reel blurs away and a phone rises from below. Every project is an app on its home screen: icons pop in one by one, swipe for more pages, tap one and it opens inside the phone as an App Store style page (with a full-screen popup for screenshots and the YouTube demo).
+- **One-command GitHub import.** `npm run sync` pulls every public repo into the phone, with a README summary and screenshot. It also runs before every build, so new repos appear on the next deploy.
 - **Contact form that reaches my inbox.** Submissions go through [Web3Forms](https://web3forms.com), with a honeypot field against spam and a `mailto:` fallback when no key is set.
 - **Cursor and hover effects.** A single precise cursor dot with a comet trail that swells into a labelled bubble over interactive elements, plus magnetic buttons, tilt cards and letter-by-letter hover text.
 - **Atmosphere.** A dark background whose colours shift as you scroll, a cursor-following light, and a film-grain overlay.
@@ -88,6 +89,19 @@ All text lives in one file: **[`src/data.js`](src/data.js)**.
 | `skills`, `marqueeItems` | Skill groups and the scrolling strip |
 | `achievements`, `certifications`, `education` | Wins section and About footer |
 | `voice` | Caption text for each voice clip |
+
+### Importing from GitHub (the phone)
+
+```bash
+npm run sync      # fetches your public repos into src/github-repos.json
+```
+
+- Settings live in `github.config.json`: username, `exclude` (repo names to hide), forks and archived repos.
+- A hand-written project in `data.js` always wins. A repo counts as "the same project" if its GitHub or live URL appears in that project's links, so nothing is listed twice.
+- `featuredCount` in `data.js` decides how many projects get the big scrolling showcase (default 2). All projects are on the phone.
+- **30 days, 30 apps:** name each repo `day-07-weather-app` (or give it the `30-days-30-apps` topic). It gets a DAY badge on its icon and counts toward the progress bar.
+- Builds never fail because of GitHub: if it is unreachable (or rate-limited) the last saved list is used. Add a `GITHUB_TOKEN` environment variable in Vercel / Amplify for a higher rate limit.
+- Add a repo description, a homepage URL and a screenshot in its README for the best-looking app.
 
 ### Adding a project
 

@@ -37,8 +37,10 @@ html.lenis body {
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
+/* No `overflow: hidden` while stopped: it turns <body> into the scroll container and un-pins every
+   position:sticky section (the phone would vanish when an app opens). Lenis itself blocks wheel/touch. */
 .lenis.lenis-stopped {
-  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 /* custom cursor only on real pointers */

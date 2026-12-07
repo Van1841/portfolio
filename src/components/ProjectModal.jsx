@@ -2,15 +2,16 @@ import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
 import MediaCarousel from './MediaCarousel'
+import { lockScroll } from '../lib/scrollLock'
 
 /** Popup with the project's photos/videos, full details and links. Esc or click outside to close. */
 export default function ProjectModal({ project, onClose }) {
   useEffect(() => {
-    window.__lenis?.stop()
+    const unlock = lockScroll()
     const onKey = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => {
-      window.__lenis?.start()
+      unlock()
       window.removeEventListener('keydown', onKey)
     }
   }, [onClose])
@@ -25,6 +26,7 @@ export default function ProjectModal({ project, onClose }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
       onClick={onClose}
+      data-project-modal
       className="fixed inset-0 z-[150] flex items-center justify-center bg-black/85 p-4"
     >
       <motion.div

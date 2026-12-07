@@ -2,6 +2,9 @@
 //  EVERYTHING you see on the site lives here. Edit freely.
 // ─────────────────────────────────────────────────────────────
 
+import syncedRepos from './github-repos.json'
+import { buildProjects } from './lib/projects'
+
 export const profile = {
   name: 'Vanshika Bhojani',
   email: 'vanshikabhojani@gmail.com',
@@ -77,9 +80,11 @@ export const experience = [
   },
 ]
 
-// To add a project: copy one block, change the fields, and (optionally) drop a
-// screenshot into /public/projects/ and set `image`. Until then a mock frame shows.
-const allProjects = [
+// Hand-written projects (they win over anything imported from GitHub). Every other public repo on your
+// GitHub is added automatically as an app on the phone: run `npm run sync` (it also runs on every build).
+// To hand-write one: copy a block, change the fields, and (optionally) drop a screenshot into
+// /public/projects/ and set `image`. Until then a mock frame shows.
+const curated = [
   {
     title: 'Coordina',
     kicker: 'AI Coordination Agent for Slack',
@@ -207,7 +212,10 @@ const allProjects = [
   },
 ]
 
-export const projects = allProjects
+// The first `featuredCount` projects get the big scrolling showcase; all of them live on the phone.
+export const featuredCount = 2
+export const projects = buildProjects(curated, syncedRepos)
+export const syncedAt = syncedRepos.generatedAt
 
 export const skills = [
   { group: 'Languages & Core', items: ['Java', 'Python', 'JavaScript', 'TypeScript', 'SQL', 'DSA', 'OOPS', 'DBMS', 'OS', 'CN'] },

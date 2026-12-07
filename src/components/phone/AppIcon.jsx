@@ -1,0 +1,38 @@
+/** Short text shown on an app's icon: the challenge day, a custom `icon`, or the title's initials. */
+export function glyphOf(p) {
+  if (p.icon && !/^(https?:|\/)/.test(p.icon)) return p.icon
+  if (p.day != null) return String(p.day).padStart(2, '0')
+  const w = p.title.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean)
+  const g = w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)
+  return g[0].toUpperCase() + g.slice(1).toLowerCase()
+}
+
+/** Glossy rounded-square app icon, coloured from the project's accent. Sized by its parent's width. */
+export default function AppIcon({ project, className = '' }) {
+  const a = project.accent
+  const img = project.icon && /^(https?:|\/)/.test(project.icon)
+  return (
+    <div
+      data-tile
+      className={`relative aspect-square w-full overflow-hidden ${className}`}
+      style={{
+        containerType: 'inline-size',
+        borderRadius: '23%',
+        background: `linear-gradient(150deg, ${a} 0%, ${a}d9 42%, color-mix(in srgb, ${a} 38%, #0d0820) 100%)`,
+        boxShadow: `inset 0 1px 1px rgba(255,255,255,.55), inset 0 -8px 14px rgba(13,8,32,.28), 0 8px 18px -6px ${a}88`,
+      }}
+    >
+      {img ? (
+        <img src={project.icon} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <div className="absolute inset-0 flex flex-col items-center justify-center font-display font-bold leading-none text-ink">
+          {project.day != null && !project.icon && (
+            <span className="mb-[3cqw] text-[14cqw] tracking-[0.18em] opacity-70">DAY</span>
+          )}
+          <span style={{ fontSize: project.day != null && !project.icon ? '42cqw' : '46cqw' }}>{glyphOf(project)}</span>
+        </div>
+      )}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/35 to-transparent" />
+    </div>
+  )
+}
