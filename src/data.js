@@ -216,8 +216,23 @@ const curated = [
 ]
 
 // Hand-written MOBILE apps: the phone's home screen. Same fields as a project above, plus optionally
-// `icon` (an emoji or an image URL) and `day: 7` for the 30 days / 30 apps challenge. Empty for now.
+// `icon` (an emoji or an image URL) and `day: 7` for the 30 days / 30 apps challenge.
 const curatedMobile = [
+  {
+    title: 'Jinder Jobs',
+    kicker: 'Swipe-based job app for every kind of work',
+    date: 'Dec 2026',
+    icon: '/icons/jinder.png',
+    image: '/projects/jinder/1.png',
+    links: [{ label: 'GitHub', href: 'https://github.com/Van1841/jinder' }],
+    tags: ['React Native', 'Expo', 'TypeScript', 'Node.js', 'Express', 'PostgreSQL', 'Gemini'],
+    points: [
+      'Job seekers and companies swipe to match. Real postings from Jooble, Remotive and other sources, with filters across 13 categories.',
+      'Timed skill tests, video intro and CV on profiles, and ThirdWheel, an assistant that explains why you are not getting matches.',
+    ],
+    media: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ type: 'image', src: `/projects/jinder/${n}.png` })),
+    accent: '#ff7a7a',
+  },
   // {
   //   title: 'My App',
   //   kicker: 'One line about it',
