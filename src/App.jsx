@@ -20,15 +20,18 @@ import Footer from './components/Footer'
 import Captions from './components/Captions'
 import FontSwitcher from './components/FontSwitcher'
 
+// a /#contact link (e.g. from the GitHub profile) skips the intro and goes straight to the form
+const toContact = window.location.hash === '#contact'
+
 function Site() {
-  const [entered, setEntered] = useState(false)
+  const [entered, setEntered] = useState(toContact)
   const { setEnabled, play } = useVoice()
 
   // smooth scroll
   useEffect(() => {
     const lenis = new Lenis({ lerp: 0.085, smoothWheel: true })
     window.__lenis = lenis
-    lenis.stop() // locked until the visitor enters
+    if (!toContact) lenis.stop() // locked until the visitor enters
     let id
     const raf = (t) => {
       lenis.raf(t)
@@ -40,6 +43,14 @@ function Site() {
       lenis.destroy()
       delete window.__lenis
     }
+  }, [])
+
+  useEffect(() => {
+    if (!toContact) return
+    const jump = () => window.__lenis?.scrollTo(document.getElementById('contact'), { immediate: true, force: true })
+    // repeated because the sections above settle their height after the first paint
+    const timers = [100, 500, 1200].map((ms) => setTimeout(jump, ms))
+    return () => timers.forEach(clearTimeout)
   }, [])
 
   const enter = (withVoice) => {

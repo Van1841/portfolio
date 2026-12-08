@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buy Vanshika a coffee ☕</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; padding: 40px 18px;
+    font-family: 'Quicksand', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    color: #f4f0ff; background: radial-gradient(circle at 15% 0, #3a2d5e, transparent 55%), radial-gradient(circle at 90% 100%, #4a2b48, transparent 55%), #110d1d;
+  }
+  main { max-width: 440px; margin: 0 auto; text-align: center; }
+  .cup { font-size: 64px; display: inline-block; animation: float 3.5s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-10px) rotate(5deg); } }
+  h1 { font-size: 30px; margin: 6px 0; }
+  p { color: #a59dc2; font-weight: 500; }
+  .menu { display: grid; gap: 12px; margin: 26px 0; }
+  .item {
+    display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(196,181,253,.22); border-radius: 20px; padding: 14px 18px;
+    font: inherit; color: inherit; cursor: pointer; transition: transform .2s, border-color .2s;
+  }
+  .item:hover, .item:focus-visible { transform: translateY(-3px); border-color: #c4b5fd; }
+  .item[aria-pressed="true"] { border-color: #f5bdd6; background: rgba(245,189,214,.12); }
+  .item span:first-child { font-size: 30px; }
+  .item b { display: block; font-size: 17px; }
+  .item small { color: #a59dc2; font-weight: 600; }
+  .price { margin-left: auto; font-size: 20px; font-weight: 800; color: #c4b5fd; }
+  #order { background: rgba(255,255,255,.05); border: 1px solid rgba(196,181,253,.22); border-radius: 24px; padding: 22px; }
+  #qr svg { width: 210px; height: 210px; margin: 12px auto; display: block; background: #fff; border-radius: 14px; }
+  .pay {
+    display: inline-block; margin-top: 6px; background: linear-gradient(135deg, #c4b5fd, #f5bdd6); color: #110d1d; font-weight: 800;
+    text-decoration: none; border-radius: 99px; padding: 13px 28px;
+  }
+  code { font-weight: 700; user-select: all; }
+  footer { margin-top: 24px; font-size: 14px; }
+  footer a { color: #c4b5fd; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <div class="cup">☕</div>
+  <h1>Buy me a coffee</h1>
+  <p>Pick your order. Byte 👻 and I say thank you!</p>
+  <div class="menu" id="menu"></div>
+  <div id="order" hidden aria-live="polite"></div>
+  <footer><a href="/">← back to my portfolio</a></footer>
+</main>
+
+<script src="/vendor/qrcode.js"></script>
+<script>
+  // Your UPI ID goes here, e.g. 'name@okaxis'. It is visible to anyone who opens this page.
+  const UPI_ID = 'vanshikabhojani@oksbi'
+  const NAME = 'Vanshika Bhojani'
+
+  const coffees = [
+    { icon: '🌱', name: 'Hello World Espresso', line: 'a tiny sip to get started', price: 10 },
+    { icon: '🐛', name: 'Bug Fix Latte', line: 'for squashing one stubborn bug', price: 20 },
+    { icon: '🔀', name: 'Merge Conflict Mocha', line: 'strong enough for git drama', price: 50 },
+    { icon: '🚀', name: 'Ship It Frappé', line: 'launch day treat, extra happiness', price: 100 },
+  ]
+
+  const menu = document.getElementById('menu')
+  const order = document.getElementById('order')
+
+  for (const c of coffees) {
+    const button = document.createElement('button')
+    button.className = 'item'
+    button.setAttribute('aria-pressed', 'false')
+    button.innerHTML = `<span>${c.icon}</span><span><b>${c.name}</b><small>${c.line}</small></span><span class="price">₹${c.price}</span>`
+    button.onclick = () => {
+      menu.querySelectorAll('.item').forEach((b) => b.setAttribute('aria-pressed', String(b === button)))
+      show(c)
+    }
+    menu.append(button)
+  }
+
+  function show(c) {
+    order.hidden = false
+    if (!UPI_ID) {
+      order.innerHTML = '<p>The coffee machine is still warming up. Please check back soon!</p>'
+    } else {
+      const q = new URLSearchParams({ pa: UPI_ID, pn: NAME, am: c.price, cu: 'INR', tn: c.name })
+      const link = 'upi://pay?' + q.toString().replace(/\+/g, '%20').replace('%40', '@')
+      const qr = qrcode(0, 'M')
+      qr.addData(link)
+      qr.make()
+      order.innerHTML = `<b>${c.name} · ₹${c.price}</b>
+        <div id="qr">${qr.createSvgTag({ scalable: true, margin: 2 })}</div>
+        <p>Scan with any UPI app, or on your phone:</p>
+        <a class="pay" href="${link}">Pay ₹${c.price}</a>
+        <p style="margin-top:12px">UPI ID: <code>${UPI_ID}</code></p>`
+    }
+    order.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }
+</script>
+</body>
+</html>
