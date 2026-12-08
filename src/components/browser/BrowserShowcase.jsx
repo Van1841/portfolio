@@ -641,7 +641,9 @@ export default function BrowserShowcase({ projects, ready, onFull: openFull, onN
         className={`bsc-frame flex flex-col overflow-hidden border border-white/20 bg-[#0e0a1c] ${pfs ? 'fixed inset-0 z-[999] h-[100dvh] w-screen rounded-none pt-[env(safe-area-inset-top)]' : 'relative h-full w-full rounded-2xl'}`}
         animate={showFrame ? { opacity: 1, scale: 1, y: 0, boxShadow: `0 40px 120px -20px ${accent}aa, 0 0 0 1px rgba(255,255,255,.06)` } : { opacity: 0, scale: win === 'min' ? 0.5 : 0.88, y: win === 'min' ? '60%' : 0 }}
         transition={{ type: 'spring', stiffness: 220, damping: 26 }}
-        style={{ pointerEvents: showFrame ? 'auto' : 'none' }}
+        // 'inherit', not 'auto': once the browser has flipped away its parent turns clicks off, and 'auto'
+        // would let this hidden window keep catching the clicks meant for the phone in front of it.
+        style={{ pointerEvents: showFrame ? 'inherit' : 'none' }}
       >
         {/* tab strip */}
         <div className="flex shrink-0 items-end gap-1 bg-[#07040f] px-3 pt-2.5" role="tablist">
