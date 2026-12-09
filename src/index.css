@@ -2,6 +2,7 @@
 
 @theme {
   --font-display: "Cabinet Grotesk", "Satoshi", system-ui, sans-serif;
+  --font-name: "Fraunces", Georgia, serif;
   --font-sans: "Satoshi", system-ui, sans-serif;
   --font-mono: "Satoshi", system-ui, sans-serif;
   --color-ink: #0d0820;
@@ -198,4 +199,9 @@ html.lenis body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+@keyframes float-glow {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(24px, -18px) scale(1.12); }
 }

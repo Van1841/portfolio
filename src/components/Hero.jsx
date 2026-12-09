@@ -51,7 +51,7 @@ export default function Hero({ ready }) {
           {profile.tagline} · {profile.location}
         </motion.div>
 
-        <h1 className="flex flex-wrap items-baseline gap-x-[0.26em] font-display text-[clamp(2.6rem,5.8vw,5.8rem)] font-medium leading-[1.05] tracking-tight">
+        <h1 className="flex flex-wrap items-baseline gap-x-[0.26em] font-name text-[clamp(2.6rem,5.8vw,5.8rem)] font-semibold italic leading-[1.05] tracking-tight">
           {lines.map((line, li) => (
             <span key={line} className="inline-block overflow-hidden whitespace-nowrap pb-[0.08em]">
               {[...line].map((ch, ci) => (
@@ -136,6 +136,12 @@ export default function Hero({ ready }) {
         transition={{ delay: 0.9, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 w-full md:w-[52%]"
       >
+        {/* colour pop behind the photos */}
+        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
+          <div className="absolute left-[2%] top-[8%] h-[60%] w-[55%] rounded-full bg-peach/45 blur-[90px]" style={{ animation: 'float-glow 9s ease-in-out infinite' }} />
+          <div className="absolute right-[0%] top-[0%] h-[55%] w-[50%] rounded-full bg-lilac/45 blur-[90px]" style={{ animation: 'float-glow 11s ease-in-out infinite reverse' }} />
+          <div className="absolute bottom-[0%] left-[25%] h-[50%] w-[55%] rounded-full bg-rose/40 blur-[100px]" style={{ animation: 'float-glow 13s ease-in-out infinite' }} />
+        </div>
         <MediaCarousel items={media} />
       </motion.div>
     </section>
