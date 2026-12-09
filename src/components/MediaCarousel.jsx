@@ -181,8 +181,8 @@ export default function MediaCarousel({ items, autoplay = true, wide = false, fa
                 rotateY: -d * 30,
                 opacity: a > 2 ? 0 : 1 - a * 0.3,
               }}
-              transition={{ type: 'spring', stiffness: 130, damping: 20 }}
-              style={{ zIndex: 10 - a, pointerEvents: a > 2 ? 'none' : 'auto', translate: '-50% -50%' }}
+              transition={{ type: 'spring', stiffness: 60, damping: 17, mass: 1.1 }}
+              style={{ zIndex: 10 - a, pointerEvents: a > 2 ? 'none' : 'auto', translate: '-50% -50%', willChange: 'transform, opacity' }}
               className={`absolute left-1/2 top-1/2 overflow-hidden rounded-3xl border border-white/15 bg-black/60 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.7)] ${
                 wide ? 'aspect-video h-[88%]' : 'aspect-[4/5] h-[92%]'
               }`}

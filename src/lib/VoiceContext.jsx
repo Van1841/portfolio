@@ -110,7 +110,15 @@ export function VoiceProvider({ children }) {
           currentId.current = null
         }
       })
-      a.play().catch(() => {})
+      a.play().catch((err) => {
+        // browsers don't count scrolling as a "click", so audio can be blocked when the visitor entered by
+        // scrolling. Start the clip on their very next click / tap / key press instead.
+        if (err?.name !== 'NotAllowedError') return
+        const retry = () => {
+          if (audioRef.current === a) a.play().catch(() => {})
+        }
+        ;['pointerdown', 'keydown', 'touchend'].forEach((ev) => window.addEventListener(ev, retry, { once: true, capture: true }))
+      })
     },
     [stop],
   )
