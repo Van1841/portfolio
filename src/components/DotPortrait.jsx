@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 // dot grid resolution (higher = more detail, heavier); small screens get a lighter grid
 const COLS = typeof window !== 'undefined' && window.innerWidth < 768 ? 72 : 96
 const ASSEMBLE_MS = 2800
+const EXPLODE_MS = 1500 // how long the soft streaks live
 
 /** Fallback if /me.jpg doesn't exist yet: a soft bust silhouette. */
 function drawSilhouette(ctx, w, h) {
@@ -38,10 +39,13 @@ function loadImage(src) {
 /**
  * Turns a photo into dots on a black screen. Dots fly in from random places,
  * form the portrait, shimmer, and scatter away from the cursor.
+ * When `explode` turns true (the visitor scrolls on), every dot streaks outward as a soft line and fades.
  */
-export default function DotPortrait({ src = '/me.jpg', onProgress, onReady }) {
+export default function DotPortrait({ src = '/me.jpg', onProgress, onReady, explode = false }) {
   const wrap = useRef(null)
   const canvas = useRef(null)
+  const fx = useRef(null) // full-screen layer, so the streaks can leave the portrait's box
+  const boom = useRef(null) // set by the effect below; called once when `explode` goes true
 
   useEffect(() => {
     let raf
@@ -56,12 +60,49 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady }) {
     let readyFired = false
     let lastPct = -1
     let skip = false
+    let cachedImg = null
     const mouse = { x: -9999, y: -9999 }
+    let ex = null // explosion state, null until triggered
 
-    const build = async () => {
+    boom.current = () => {
+      if (ex || !parts.length) return
       const rect = wrap.current.getBoundingClientRect()
-      W = rect.width
-      H = rect.height
+      const fc = fx.current
+      const fctx = fc.getContext('2d')
+      fc.width = window.innerWidth * dpr
+      fc.height = window.innerHeight * dpr
+      fc.style.width = window.innerWidth + 'px'
+      fc.style.height = window.innerHeight + 'px'
+      fctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const reach = Math.hypot(window.innerWidth, window.innerHeight)
+      for (const p of parts) {
+        // outward from the middle of the portrait, with a little sideways swirl and jitter so it feels airy, not mechanical
+        const a = Math.atan2(p.y - H / 2, p.x - W / 2) + (Math.random() - 0.5) * 0.5
+        const sp = reach * (0.16 + Math.random() * 0.34) // px travelled over the whole animation: a gentle drift, not a blast
+        p.ex = Math.cos(a) * sp
+        p.ey = Math.sin(a) * sp
+        const sw = (Math.random() - 0.5) * sp * 0.18
+        p.ex += -Math.sin(a) * sw
+        p.ey += Math.cos(a) * sw
+        p.sx = p.x + rect.left
+        p.sy = p.y + rect.top
+        p.len = Math.random() // varies each streak's length a little
+        p.keep = Math.random() < 0.6 // only some dots become streaks, so it stays airy
+      }
+      ex = { t0: performance.now(), fctx, ox: rect.left, oy: rect.top }
+    }
+
+    // (re)computes canvas size + dot targets from the wrapper's current box.
+    // Called on mount, and again whenever the box actually resizes (mobile address-bar
+    // show/hide changes the viewport after load, which the canvas must track or the
+    // portrait ends up the wrong size and off-centre inside its own container).
+    const relayout = () => {
+      const rect = wrap.current.getBoundingClientRect()
+      const nw = rect.width
+      const nh = rect.height
+      if (Math.abs(nw - W) < 1 && Math.abs(nh - H) < 1) return
+      W = nw
+      H = nh
       cv.width = W * dpr
       cv.height = H * dpr
       cv.style.width = W + 'px'
@@ -74,16 +115,14 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady }) {
       off.height = rows
       const octx = off.getContext('2d', { willReadFrequently: true })
 
-      const img = await loadImage(src)
-      if (dead) return
-      if (img) {
+      if (cachedImg) {
         // cover-fit, face stays near the top
-        const s = Math.max(COLS / img.width, rows / img.height)
-        const dw = img.width * s
-        const dh = img.height * s
+        const s = Math.max(COLS / cachedImg.width, rows / cachedImg.height)
+        const dw = cachedImg.width * s
+        const dh = cachedImg.height * s
         octx.fillStyle = '#000'
         octx.fillRect(0, 0, COLS, rows)
-        octx.drawImage(img, (COLS - dw) / 2, (rows - dh) * 0.25, dw, dh)
+        octx.drawImage(cachedImg, (COLS - dw) / 2, (rows - dh) * 0.25, dw, dh)
       } else {
         drawSilhouette(octx, COLS, rows)
       }
@@ -109,7 +148,7 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady }) {
 
       const cell = W / COLS
       const maxR = cell * 0.52
-      parts = []
+      const next = []
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < COLS; x++) {
           let v = lum[y * COLS + x]
@@ -118,23 +157,30 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady }) {
           if (v < 0.14) continue
           const tx = x * cell + cell / 2
           const ty = y * cell + cell / 2
-          const ang = Math.random() * Math.PI * 2
-          const dist = Math.max(W, H) * (0.6 + Math.random() * 0.9)
-          parts.push({
-            tx,
-            ty,
-            x: W / 2 + Math.cos(ang) * dist,
-            y: H / 2 + Math.sin(ang) * dist,
-            vx: 0,
-            vy: 0,
-            r: Math.max(0.35, Math.pow(v, 0.85) * maxR),
-            delay: Math.random() * 900 + (Math.hypot(tx - W / 2, ty - H / 2) / W) * 500,
-            ph: Math.random() * Math.PI * 2,
-            tint: x / COLS,
-          })
+          const p = { tx, ty, vx: 0, vy: 0, r: Math.max(0.35, Math.pow(v, 0.85) * maxR), ph: Math.random() * Math.PI * 2, tint: x / COLS }
+          if (readyFired) {
+            // already assembled: snap straight to the new spot, no re-scatter
+            p.x = tx
+            p.y = ty
+            p.delay = 0
+          } else {
+            const ang = Math.random() * Math.PI * 2
+            const dist = Math.max(W, H) * (0.6 + Math.random() * 0.9)
+            p.x = W / 2 + Math.cos(ang) * dist
+            p.y = H / 2 + Math.sin(ang) * dist
+            p.delay = Math.random() * 900 + (Math.hypot(tx - W / 2, ty - H / 2) / W) * 500
+          }
+          next.push(p)
         }
       }
-      start = performance.now()
+      parts = next
+      if (!readyFired) start = performance.now()
+    }
+
+    const build = async () => {
+      cachedImg = await loadImage(src)
+      if (dead) return
+      relayout()
       loop()
     }
 
@@ -147,6 +193,36 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady }) {
       if (shownPct !== lastPct) {
         lastPct = shownPct
         onProgress?.(shownPct)
+      }
+      if (ex) {
+        const e = Math.min(1, (now - ex.t0) / EXPLODE_MS)
+        // ease-out: a quick burst that settles, so it feels like a breath rather than a bang
+        const k = 1 - Math.pow(1 - e, 3)
+        const kPrev = 1 - Math.pow(1 - Math.max(0, e - 0.035), 3)
+        const f = ex.fctx
+        ctx.clearRect(0, 0, W, H)
+        f.clearRect(0, 0, window.innerWidth, window.innerHeight)
+        f.lineCap = 'round'
+        const alpha = Math.pow(1 - e, 2) * 0.24 // very soft: faint to begin with, gone by the end
+        const tints = ['255,226,208', '255,255,255', '222,212,255']
+        for (let b = 0; b < 3; b++) {
+          f.strokeStyle = `rgba(${tints[b]},${alpha})`
+          f.beginPath()
+          for (const p of parts) {
+            if (!p.keep || (p.tint < 0.34 ? 0 : p.tint < 0.67 ? 1 : 2) !== b) continue
+            const x1 = p.sx + p.ex * k
+            const y1 = p.sy + p.ey * k
+            const x0 = p.sx + p.ex * (k - (k - kPrev) * (1 + p.len * 2.2))
+            const y0 = p.sy + p.ey * (k - (k - kPrev) * (1 + p.len * 2.2))
+            f.moveTo(x0, y0)
+            f.lineTo(x1, y1)
+          }
+          f.lineWidth = 0.8
+          f.stroke()
+        }
+        if (e >= 1) f.clearRect(0, 0, window.innerWidth, window.innerHeight)
+        raf = requestAnimationFrame(loop)
+        return
       }
       // once assembled, redraw every other frame (still smooth, half the work)
       if (t > ASSEMBLE_MS + 1200) {
@@ -213,18 +289,37 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady }) {
     window.addEventListener('pointermove', move, { passive: true })
     window.addEventListener('pointerleave', leave)
 
+    // mobile browsers change the viewport after load (address bar collapsing on
+    // scroll/interaction) — re-measure and re-target the dots when that happens
+    let resizeTimer
+    const ro = new ResizeObserver(() => {
+      clearTimeout(resizeTimer)
+      resizeTimer = setTimeout(() => {
+        if (dead || !cachedImg) return
+        relayout()
+      }, 120)
+    })
+    ro.observe(wrap.current)
+
     build()
     return () => {
       dead = true
+      clearTimeout(resizeTimer)
+      ro.disconnect()
       cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerleave', leave)
     }
   }, [src, onProgress, onReady])
 
+  useEffect(() => {
+    if (explode) boom.current?.()
+  }, [explode])
+
   return (
-    <div ref={wrap} className="relative aspect-[4/5] h-[min(52vh,500px)]">
+    <div ref={wrap} className="relative aspect-[4/5] h-[min(52dvh,500px)]">
       <canvas ref={canvas} className="absolute inset-0" />
+      <canvas ref={fx} className="pointer-events-none fixed left-0 top-0 z-[5]" aria-hidden />
     </div>
   )
 }

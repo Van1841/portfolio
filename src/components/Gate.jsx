@@ -110,11 +110,15 @@ export default function Gate({ onEnter }) {
   // entering: once, from any route (buttons, chapter pills, scrolling down)
   const fired = useRef(false)
   const wantsIn = useRef(false)
+  const [going, setGoing] = useState(false) // the dots are bursting into streaks
   const enter = useCallback(
     (withVoice, chapter) => {
       if (fired.current) return
       fired.current = true
-      onEnter(withVoice, chapter)
+      setGoing(true)
+      // let the soft streak burst be seen before the screen wipes away (skipped for people who prefer less motion)
+      const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      setTimeout(() => onEnter(withVoice, chapter), calm ? 0 : 750)
     },
     [onEnter],
   )
@@ -371,7 +375,7 @@ export default function Gate({ onEnter }) {
       {/* portrait with orbit rings */}
       <div className="relative">
         <motion.div style={{ x: rx, y: ry }} className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-          <div className="relative h-[min(62vh,600px)] w-[min(62vh,600px)]">
+          <div className="relative h-[min(62dvh,600px)] w-[min(62dvh,600px)]">
             <div className="absolute inset-0 rounded-full border border-white/[0.07]" />
             <div className="absolute inset-[12%] rounded-full border border-white/[0.09]" />
             <motion.div
@@ -390,7 +394,7 @@ export default function Gate({ onEnter }) {
             </motion.div>
           </div>
         </motion.div>
-        <DotPortrait src="/me.jpg" onProgress={onProgress} onReady={onReady} />
+        <DotPortrait src="/me.jpg" onProgress={onProgress} onReady={onReady} explode={going} />
       </div>
 
       <div className="relative mt-6 flex flex-col items-center">
