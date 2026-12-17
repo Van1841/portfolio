@@ -1,7 +1,8 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { aboutText, education, stats } from '../data'
 import { useVoiceSection } from '../lib/VoiceContext'
+import BlinkingAvatar from './BlinkingAvatar'
 import Chapter from './Chapter'
 import Counter from './Counter'
 
@@ -17,6 +18,29 @@ function Word({ children, progress, range }) {
   )
 }
 
+/** A static portrait parked in the About section's free space — a slow full coin-flip spin
+ * whenever it's clicked. */
+function AboutAvatar() {
+  const [spins, setSpins] = useState(0)
+
+  return (
+    <div className="absolute right-[6%] top-28 hidden xl:block" style={{ perspective: 700 }}>
+      <motion.button
+        type="button"
+        onClick={() => setSpins((s) => s + 1)}
+        data-cursor="Spin"
+        aria-label="Vanshika"
+        animate={{ rotateY: spins * 360 }}
+        transition={{ duration: 1.1, ease: [0.65, 0, 0.35, 1] }}
+        style={{ transformStyle: 'preserve-3d' }}
+        className="relative block h-44 w-44 cursor-pointer overflow-hidden rounded-full shadow-xl ring-1 ring-white/15"
+      >
+        <BlinkingAvatar />
+      </motion.button>
+    </div>
+  )
+}
+
 export default function About() {
   const section = useVoiceSection('about')
   const textRef = useRef(null)
@@ -25,11 +49,13 @@ export default function About() {
 
   return (
     <section id="about" ref={section} className="relative px-5 py-12 md:px-10 md:py-16">
+      <AboutAvatar />
+
       <Chapter id="about" num="01" title="About" />
 
       <p
         ref={textRef}
-        className="mt-10 max-w-4xl font-sans text-[clamp(1.2rem,2.3vw,1.9rem)] font-normal leading-[1.45]"
+        className="mt-10 max-w-4xl font-sans text-[clamp(1.2rem,2.3vw,1.9rem)] font-normal leading-[1.45] xl:max-w-[calc(100%-18rem)]"
       >
         {words.map((w, i) => {
           const start = i / words.length

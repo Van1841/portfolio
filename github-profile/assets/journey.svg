@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 370" width="1000" height="370" role="img" aria-label="Journey: VIT Vellore, FabHR Java intern, Skyshine SDE intern, now Associate Product Engineer. Wins: LeetCode 1738, Meesho ScriptedByHer national finalist, Legrand scholarship.">
+<style>
+  text{font-family:'Quicksand','Nunito','Segoe UI Rounded','Segoe UI',system-ui,-apple-system,sans-serif;fill:#3d3360}
+  .mono{font-family:'Cascadia Code','JetBrains Mono',Consolas,Menlo,monospace}
+  .c{transform-box:fill-box;transform-origin:center}
+  .float{animation:float 5s ease-in-out infinite}
+  .bob{animation:bob 3.4s ease-in-out infinite}
+  .tw{animation:tw 2.6s ease-in-out infinite}
+  .spin{animation:spin 14s linear infinite}
+  .drift{animation:drift 16s ease-in-out infinite alternate}
+  .blink{animation:blink 4.5s infinite}
+  @keyframes float{50%{transform:translateY(-16px)}}
+  @keyframes bob{50%{transform:translateY(-7px) rotate(4deg)}}
+  @keyframes tw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes drift{to{transform:translate(70px,34px) scale(1.18)}}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.dash{animation:dash 1.2s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-32}}
+  .ping{animation:ping 2.4s ease-out infinite}
+  @keyframes ping{to{transform:scale(1.7);opacity:0}}</style>
+
+<defs>
+  <linearGradient id="j" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fbeaf1"/><stop offset="1" stop-color="#eee9fb"/>
+  </linearGradient>
+  <clipPath id="jc"><rect width="1000" height="370" rx="28"/></clipPath>
+</defs>
+<g clip-path="url(#jc)">
+  <rect width="1000" height="370" fill="url(#j)"/>
+  <path d="M110 128C230 128 250 76 370 76S510 128 630 128S770 76 890 76" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+  <path class="dash" d="M110 128C230 128 250 76 370 76S510 128 630 128S770 76 890 76" fill="none" stroke="#8a76c9" stroke-width="3" stroke-dasharray="4 12" stroke-linecap="round"/>
+  <g transform="translate(110 128)">
+    <circle r="30" fill="#e9e3fb" opacity=".6" class="c ping" style="animation-delay:0s"/>
+    <circle r="30" fill="#e9e3fb" stroke="#fff" stroke-width="4"/><text y="9" text-anchor="middle" font-size="25">🎓</text>
+    <text y="58" text-anchor="middle" font-size="18" font-weight="800">VIT Vellore</text>
+    <text y="80" text-anchor="middle" font-size="14" font-weight="600" style="fill:#6f6595">B.Tech CSE · 8.66</text></g><g transform="translate(370 76)">
+    <circle r="30" fill="#e9e3fb" opacity=".6" class="c ping" style="animation-delay:0.6s"/>
+    <circle r="30" fill="#e9e3fb" stroke="#fff" stroke-width="4"/><text y="9" text-anchor="middle" font-size="25">💻</text>
+    <text y="58" text-anchor="middle" font-size="18" font-weight="800">FabHR</text>
+    <text y="80" text-anchor="middle" font-size="14" font-weight="600" style="fill:#6f6595">Java Developer Intern</text></g><g transform="translate(630 128)">
+    <circle r="30" fill="#fbe3eb" opacity=".6" class="c ping" style="animation-delay:1.2s"/>
+    <circle r="30" fill="#fbe3eb" stroke="#fff" stroke-width="4"/><text y="9" text-anchor="middle" font-size="25">🛠️</text>
+    <text y="58" text-anchor="middle" font-size="18" font-weight="800">Skyshine</text>
+    <text y="80" text-anchor="middle" font-size="14" font-weight="600" style="fill:#6f6595">SDE Intern</text></g><g transform="translate(890 76)">
+    <circle r="30" fill="#f8d0de" opacity=".6" class="c ping" style="animation-delay:1.7999999999999998s"/>
+    <circle r="30" fill="#f8d0de" stroke="#fff" stroke-width="4"/><text y="9" text-anchor="middle" font-size="25">🚀</text>
+    <text y="58" text-anchor="middle" font-size="18" font-weight="800">Skyshine</text>
+    <text y="80" text-anchor="middle" font-size="14" font-weight="600" style="fill:#6f6595">Associate Product Engineer</text></g>
+  <g><animateMotion path="M110 128C230 128 250 76 370 76S510 128 630 128S770 76 890 76" dur="7s" repeatCount="indefinite"/><g transform="translate(0 0)"><path class="c tw" style="animation-delay:0s" fill="#d57a9c" d="M0 -17Q3.06 -3.06 17 0Q3.06 3.06 0 17Q-3.06 3.06 -17 0Q-3.06 -3.06 0 -17Z"/></g><circle r="5" fill="#fff"/></g>
+  <g transform="translate(40 240)"><g class="c float" style="animation-delay:0s;animation-duration:6s">
+    <rect width="294" height="100" rx="22" fill="#fff" opacity=".88"/>
+    <rect x="127" y="-5" width="40" height="10" rx="5" fill="#d6caf7"/>
+    <text x="147" y="52" text-anchor="middle" font-size="36" font-weight="800" style="fill:#8a76c9">1738</text>
+    <text x="147" y="80" text-anchor="middle" font-size="14" font-weight="700">LeetCode contest rating</text></g></g><g transform="translate(353 240)"><g class="c float" style="animation-delay:0.8s;animation-duration:6s">
+    <rect width="294" height="100" rx="22" fill="#fff" opacity=".88"/>
+    <rect x="127" y="-5" width="40" height="10" rx="5" fill="#f8d0de"/>
+    <text x="147" y="52" text-anchor="middle" font-size="36" font-weight="800" style="fill:#8a76c9">Finalist</text>
+    <text x="147" y="80" text-anchor="middle" font-size="14" font-weight="700">Meesho ScriptedByHer (national)</text></g></g><g transform="translate(666 240)"><g class="c float" style="animation-delay:1.6s;animation-duration:6s">
+    <rect width="294" height="100" rx="22" fill="#fff" opacity=".88"/>
+    <rect x="127" y="-5" width="40" height="10" rx="5" fill="#fbe3eb"/>
+    <text x="147" y="52" text-anchor="middle" font-size="36" font-weight="800" style="fill:#8a76c9">₹4L</text>
+    <text x="147" y="80" text-anchor="middle" font-size="14" font-weight="700">Legrand Empowering Scholarship</text></g></g>
+</g>
+<g id="roam" opacity="0"><animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5416666666666666;0.8333333333333334" values="0;1;0"/>
+<animateMotion dur="24s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.5416666666666666;0.8333333333333334;1" path="M1060 60C880 200 760 20 600 110S340 260 220 110S60 120 -60 220"/>
+<g>
+<animateTransform attributeName="transform" type="translate" values="0 -7;0 7;0 -7" dur="1.6s" repeatCount="indefinite"/>
+<path d="M-26 25V-6C-26-24-14-34 0-34S26-24 26-6V25Q21 33 15 27Q10 21 5 28Q0 35-5 28Q-10 21-15 27Q-21 33-26 25Z" fill="#fff" stroke="#3d3360" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M-27-8C-28-30-16-39 0-39S28-30 27-8" fill="none" stroke="#3d3360" stroke-width="3.5"/>
+<rect x="-33" y="-14" width="10" height="17" rx="5" fill="#f8d0de" stroke="#3d3360" stroke-width="2"/><rect x="23" y="-14" width="10" height="17" rx="5" fill="#f8d0de" stroke="#3d3360" stroke-width="2"/>
+<ellipse cx="-9" cy="-8" rx="3.5" ry="4.5" fill="#3d3360"/><ellipse cx="9" cy="-8" rx="3.5" ry="4.5" fill="#3d3360"/>
+<ellipse cx="-16" cy="1" rx="4.5" ry="2.5" fill="#e8709f" opacity=".5"/><ellipse cx="16" cy="1" rx="4.5" ry="2.5" fill="#e8709f" opacity=".5"/>
+<path d="M-5 1Q0 8 5 1Z" fill="#3d3360"/>
+</g></g><!--roam-->
+</svg>

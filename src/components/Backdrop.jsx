@@ -9,10 +9,10 @@ const glow = (a, b) =>
   `radial-gradient(60vmax 60vmax at 8% 6%, ${a}2b, transparent 70%), radial-gradient(55vmax 55vmax at 95% 100%, ${b}22, transparent 70%)`
 
 const SETS = [
-  glow('#b9a5ff', '#ff8fb1'),
-  glow('#ff8fb1', '#8ef0d0'),
-  glow('#8ef0d0', '#b9a5ff'),
-  glow('#ffb88c', '#b9a5ff'),
+  glow('#9a72ff', '#ff5a94'),
+  glow('#ff5a94', '#2fe6b0'),
+  glow('#2fe6b0', '#9a72ff'),
+  glow('#ffb88c', '#9a72ff'),
 ]
 
 export default function Backdrop() {

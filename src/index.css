@@ -6,9 +6,9 @@
   --font-sans: "Satoshi", system-ui, sans-serif;
   --font-mono: "Satoshi", system-ui, sans-serif;
   --color-ink: #0d0820;
-  --color-lilac: #b9a5ff;
-  --color-rose: #ff8fb1;
-  --color-mint: #8ef0d0;
+  --color-lilac: #9a72ff;
+  --color-rose: #ff5a94;
+  --color-mint: #2fe6b0;
   --color-peach: #ffb88c;
 }
 
@@ -69,7 +69,7 @@ html.lenis body {
 }
 
 .grad-text {
-  background: linear-gradient(100deg, #ffb88c, #ff8fb1 35%, #b9a5ff 65%, #8ef0d0 100%);
+  background: linear-gradient(100deg, #ffb88c, #ff5a94 35%, #9a72ff 65%, #2fe6b0 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -160,7 +160,7 @@ html.lenis body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: conic-gradient(from var(--a, 0deg), #ffb88c, #ff8fb1, #b9a5ff, #8ef0d0, #ffb88c);
+  background: conic-gradient(from var(--a, 0deg), #ffb88c, #ff5a94, #9a72ff, #2fe6b0, #ffb88c);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -205,3 +205,6 @@ html.lenis body {
   0%, 100% { transform: translate(0, 0) scale(1); }
   50% { transform: translate(24px, -18px) scale(1.12); }
 }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

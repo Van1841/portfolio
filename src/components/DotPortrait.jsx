@@ -116,13 +116,15 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady, expl
       const octx = off.getContext('2d', { willReadFrequently: true })
 
       if (cachedImg) {
-        // cover-fit, face stays near the top
+        // cover-fit, biased toward the top so a headshot's face lands in frame
         const s = Math.max(COLS / cachedImg.width, rows / cachedImg.height)
         const dw = cachedImg.width * s
         const dh = cachedImg.height * s
+        const dx = (COLS - dw) / 2
+        const dy = (rows - dh) * 0.25
         octx.fillStyle = '#000'
         octx.fillRect(0, 0, COLS, rows)
-        octx.drawImage(cachedImg, (COLS - dw) / 2, (rows - dh) * 0.25, dw, dh)
+        octx.drawImage(cachedImg, dx, dy, dw, dh)
       } else {
         drawSilhouette(octx, COLS, rows)
       }
@@ -151,13 +153,23 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady, expl
       const next = []
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < COLS; x++) {
-          let v = lum[y * COLS + x]
+          const i = y * COLS + x
+          let v = lum[i]
           if (invert) v = 1 - v
           v = Math.min(1, Math.max(0, (v - 0.5) * 1.7 + 0.5))
           if (v < 0.14) continue
+
           const tx = x * cell + cell / 2
           const ty = y * cell + cell / 2
-          const p = { tx, ty, vx: 0, vy: 0, r: Math.max(0.35, Math.pow(v, 0.85) * maxR), ph: Math.random() * Math.PI * 2, tint: x / COLS }
+          const p = {
+            tx,
+            ty,
+            vx: 0,
+            vy: 0,
+            r: Math.max(0.35, Math.pow(v, 0.85) * maxR),
+            ph: Math.random() * Math.PI * 2,
+            tint: x / COLS,
+          }
           if (readyFired) {
             // already assembled: snap straight to the new spot, no re-scatter
             p.x = tx
@@ -241,8 +253,9 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady, expl
       const R = Math.max(55, W * 0.13)
       const time = now / 1000
 
-      // three tint batches to keep draw calls low
-      const batches = [[], [], []]
+      // three soft tint bands across the grid (peach · white · lilac), batched so each
+      // is one fill call instead of one per dot
+      const bands = [[], [], []]
       for (const p of parts) {
         if (t > p.delay) {
           let ax = (p.tx - p.x) * 0.055
@@ -262,18 +275,20 @@ export default function DotPortrait({ src = '/me.jpg', onProgress, onReady, expl
           p.y += p.vy
         }
         const shimmer = 1 + Math.sin(time * 1.6 + p.ph) * 0.14
-        batches[p.tint < 0.34 ? 0 : p.tint < 0.67 ? 1 : 2].push(p.x, p.y, p.r * shimmer)
+        const band = p.tint < 0.34 ? 0 : p.tint < 0.67 ? 1 : 2
+        bands[band].push(p.x, p.y, p.r * shimmer)
       }
       const colors = ['rgba(255,226,208,0.95)', 'rgba(255,255,255,0.95)', 'rgba(222,212,255,0.95)']
-      batches.forEach((b, i) => {
-        ctx.fillStyle = colors[i]
+      for (let b = 0; b < 3; b++) {
+        ctx.fillStyle = colors[b]
         ctx.beginPath()
-        for (let k = 0; k < b.length; k += 3) {
-          ctx.moveTo(b[k] + b[k + 2], b[k + 1])
-          ctx.arc(b[k], b[k + 1], b[k + 2], 0, Math.PI * 2)
+        const pts = bands[b]
+        for (let k = 0; k < pts.length; k += 3) {
+          ctx.moveTo(pts[k] + pts[k + 2], pts[k + 1])
+          ctx.arc(pts[k], pts[k + 1], pts[k + 2], 0, Math.PI * 2)
         }
         ctx.fill()
-      })
+      }
       raf = requestAnimationFrame(loop)
     }
 

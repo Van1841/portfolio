@@ -400,32 +400,86 @@ function EmptyBrowser({ onNew }) {
   )
 }
 
-/** A little desktop shown when the window is closed or minimised, with the browser in its dock. */
-function Desktop({ mode, onRestore }) {
+const CTA_LINES = [
+  'Click the apps below. They do not bite. Most of them.',
+  'Go on, click an app. Your curiosity has been waiting.',
+  'Apps below. Clicking is free. Hiring me is also free (for you).',
+  'Plot twist: every icon below is a real project. Click one.',
+  'Nothing to see up here. Everything to see down there.',
+]
+
+/** A little macOS-style home screen shown when the window is closed or minimised. Every project is an app in the dock. */
+function Desktop({ mode, projects, onRestore, onOpen }) {
   const [line] = useState(() => pick(mode === 'closed' ? CLOSED_LINES : MIN_LINES))
+  const [cta] = useState(() => pick(CTA_LINES))
+  const [time, setTime] = useState(() => new Date())
+  useEffect(() => {
+    const t = setInterval(() => setTime(new Date()), 30000)
+    return () => clearInterval(t)
+  }, [])
+  const clock = time.toLocaleString('en', { weekday: 'short', hour: 'numeric', minute: '2-digit' })
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.97 }}
-      className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/15"
-      style={{ background: 'radial-gradient(90% 70% at 15% 0%, #7a3cff 0%, transparent 60%), radial-gradient(80% 70% at 100% 100%, #ff3d81 0%, transparent 60%), #130a2e' }}
+      className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-white/15"
+      style={{ background: 'radial-gradient(90% 70% at 15% 0%, #7a3cff 0%, transparent 60%), radial-gradient(80% 70% at 100% 100%, #ff3d81 0%, transparent 60%), radial-gradient(60% 50% at 60% 40%, #ffb88c55 0%, transparent 70%), #130a2e' }}
     >
-      <p className="max-w-sm px-6 text-center font-display text-xl leading-snug">{line}</p>
-      <motion.button
-        onClick={onRestore}
-        data-cursor="Reopen"
-        aria-label="Reopen browser"
-        className="absolute bottom-5 flex items-center gap-3 rounded-2xl border border-white/20 bg-white/15 px-4 py-2.5 backdrop-blur-xl"
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 1.4, repeat: Infinity }}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.92 }}
-      >
-        <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#ffb88c] to-[#ff8fb1] font-display text-sm font-bold text-ink">VB</span>
-        <span className="text-sm text-white/90">Reopen browser</span>
-      </motion.button>
+      {/* menu bar */}
+      <div className="flex h-7 shrink-0 items-center justify-between bg-black/25 px-4 text-[11px] text-white/90 backdrop-blur-md">
+        <div className="flex items-center gap-4">
+          <span className="text-sm leading-none"></span>
+          <span className="font-semibold">Finder</span>
+          <span className="hidden text-white/70 sm:inline">File</span>
+          <span className="hidden text-white/70 sm:inline">View</span>
+          <span className="hidden text-white/70 sm:inline">Go</span>
+        </div>
+        <span>{clock}</span>
+      </div>
+
+      {/* the funny line */}
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
+        <p className="max-w-md font-display text-xl leading-snug sm:text-2xl md:text-3xl">{cta}</p>
+        <p className="max-w-sm text-xs text-white/55">{line}</p>
+        <motion.span className="mt-1 text-xl text-peach" animate={{ y: [0, 6, 0] }} transition={{ duration: 1.2, repeat: Infinity }}>
+          ↓
+        </motion.span>
+      </div>
+
+      {/* dock */}
+      <div className="flex shrink-0 justify-center px-3 pb-3">
+        <div className="no-scrollbar flex max-w-full items-end gap-3 overflow-x-auto rounded-[22px] border border-white/20 bg-white/15 px-3 pb-2 pt-3 backdrop-blur-xl">
+          <DockItem label="Browser" onClick={onRestore} cursor="Reopen">
+            <span className="flex aspect-square w-full items-center justify-center rounded-[23%] bg-gradient-to-br from-[#ffb88c] to-[#ff5a94] font-display text-base font-bold text-ink shadow-lg">VB</span>
+          </DockItem>
+          <span className="mb-5 h-10 w-px shrink-0 self-end bg-white/25" />
+          {projects.map((p) => (
+            <DockItem key={p.title} label={p.title} onClick={() => onOpen(p.title)} cursor="Open">
+              <AppIcon project={p} />
+            </DockItem>
+          ))}
+        </div>
+      </div>
     </motion.div>
+  )
+}
+
+function DockItem({ label, onClick, cursor, children }) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      data-cursor={cursor}
+      aria-label={label}
+      className="flex w-12 shrink-0 flex-col items-center gap-1 sm:w-14"
+      whileHover={{ scale: 1.25, y: -8 }}
+      whileTap={{ scale: 0.9 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+    >
+      <div className="w-full">{children}</div>
+      <span className="w-[4.5rem] truncate text-center text-[9px] leading-tight text-white/85">{label}</span>
+    </motion.button>
   )
 }
 
@@ -632,7 +686,7 @@ export default function BrowserShowcase({ projects, ready, onFull: openFull, onN
     setNotice(`Nothing called “${q}”. Try a project name or a stack chip.`)
   }
 
-  const accent = current?.p.accent ?? '#b9a5ff'
+  const accent = current?.p.accent ?? '#9a72ff'
   const showFrame = win === 'open'
 
   const frameEl = (
@@ -856,7 +910,7 @@ export default function BrowserShowcase({ projects, ready, onFull: openFull, onN
 
       {pfs ? createPortal(frameEl, document.body) : frameEl}
 
-      <AnimatePresence>{!showFrame && <Desktop key={win} mode={win} onRestore={() => setWin('open')} />}</AnimatePresence>
+      <AnimatePresence>{!showFrame && <Desktop key={win} mode={win} projects={projects} onRestore={() => setWin('open')} onOpen={(title) => { setWin('open'); openProject(title) }} />}</AnimatePresence>
     </div>
   )
 }

@@ -104,7 +104,7 @@ const curated = [
       { type: 'image', src: '/projects/coordina/1.png' },
       { type: 'image', src: '/projects/coordina/2.png' },
     ],
-    accent: '#b9a5ff',
+    accent: '#9a72ff',
   },
   {
     title: 'Bolona',
@@ -152,7 +152,7 @@ const curated = [
       { type: 'image', src: '/projects/vyapyaarai/1.jpg' },
       { type: 'image', src: '/projects/vyapyaarai/2.jpg' },
     ],
-    accent: '#ff8fb1',
+    accent: '#ff5a94',
   },
   {
     title: 'SynapseMind',
@@ -211,7 +211,7 @@ const curated = [
       { type: 'image', src: '/projects/chat/2.jpg' },
       { type: 'image', src: '/projects/chat/3.jpg' },
     ],
-    accent: '#8ef0d0',
+    accent: '#2fe6b0',
   },
 ]
 

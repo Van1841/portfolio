@@ -42,6 +42,7 @@ export default function Hero({ ready }) {
       {/* left: intro */}
       <div className="relative z-10 w-full md:w-[48%]">
         <motion.div
+          id="hero-tagline"
           initial={{ opacity: 0, y: 20 }}
           animate={ready ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.4, duration: 0.8 }}
@@ -53,13 +54,14 @@ export default function Hero({ ready }) {
 
         <h1 className="flex flex-wrap items-baseline gap-x-[0.26em] font-name text-[clamp(2.6rem,5.8vw,5.8rem)] font-semibold italic leading-[1.05] tracking-tight">
           {lines.map((line, li) => (
-            <span key={line} className="inline-block overflow-hidden whitespace-nowrap pb-[0.08em]">
+            <span key={line} className="inline-block overflow-hidden whitespace-nowrap pb-[0.26em]">
               {[...line].map((ch, ci) => (
                 <motion.span
                   key={ci}
                   initial={{ y: '115%', rotate: 8 }}
                   animate={ready ? { y: 0, rotate: 0 } : {}}
                   transition={{ delay: 0.5 + li * 0.25 + ci * 0.05, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+                  style={li === 1 ? { '--color-peach': '#ffb88c' } : undefined}
                   className={`inline-block transition-all duration-300 hover:-translate-y-2 hover:text-rose ${li === 1 ? 'text-peach' : ''}`}
                 >
                   {ch}

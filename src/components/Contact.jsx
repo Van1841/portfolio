@@ -1,59 +1,11 @@
-import { useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
 import { profile } from '../data'
 import { useVoiceSection } from '../lib/VoiceContext'
 import Chapter from './Chapter'
 import HoverText from './HoverText'
-import Magnetic from './Magnetic'
-
-// Free key from https://web3forms.com — messages are delivered to the email you register there.
-const KEY = import.meta.env.VITE_WEB3FORMS_KEY
-
-const field =
-  'w-full border-0 border-b border-white/20 bg-transparent py-4 text-lg text-white outline-none transition placeholder:text-white/30 focus:border-peach'
+import ContactChat from './ContactChat'
 
 export default function Contact() {
   const ref = useVoiceSection('contact')
-  const [status, setStatus] = useState('idle') // idle | sending | sent | error
-
-  const onSubmit = async (e) => {
-    e.preventDefault()
-    const form = e.currentTarget
-    const f = new FormData(form)
-    if (f.get('botcheck')) return // honeypot
-    const name = f.get('name')
-    const email = f.get('email')
-    const message = f.get('message')
-
-    // No key yet → open the visitor's mail app so the message still reaches you.
-    if (!KEY) {
-      const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`)
-      window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent('Portfolio message from ' + name)}&body=${body}`
-      return
-    }
-
-    setStatus('sending')
-    try {
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: KEY,
-          subject: `Portfolio message from ${name}`,
-          from_name: 'Portfolio',
-          name,
-          email,
-          message,
-        }),
-      })
-      const data = await res.json()
-      if (!data.success) throw new Error(data.message)
-      setStatus('sent')
-      form.reset()
-    } catch {
-      setStatus('error')
-    }
-  }
 
   return (
     <section id="contact" ref={ref} className="relative px-5 pb-12 pt-12 md:px-10 md:pt-16">
@@ -74,64 +26,13 @@ export default function Contact() {
             <Row icon="linkedin" label="LinkedIn" href={profile.linkedin} text="vanshika-bhojani" color="#6db3ff" />
             <Row icon="github" label="GitHub" href={profile.github} text="Van1841" color="#ffffff" />
             <Row icon="leetcode" label="LeetCode" href={profile.leetcode} text="vanshikabhojani" color="#ffa116" />
-            <Row icon="resume" label="Resume" href={profile.resume} text="Download PDF" color="#8ef0d0" />
+            <Row icon="resume" label="Resume" href={profile.resume} text="Download PDF" color="#2fe6b0" />
           </div>
+
           <div className="font-mono text-[11px] tracking-wide text-white/40">{profile.location}</div>
         </div>
 
-        <div className="glass relative overflow-hidden rounded-3xl p-6 md:p-10" style={{ background: 'rgba(22,10,52,0.5)' }}>
-          <AnimatePresence mode="wait">
-            {status === 'sent' ? (
-              <motion.div
-                key="sent"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                className="flex min-h-[360px] flex-col items-center justify-center gap-5 text-center"
-              >
-                <motion.svg width="84" height="84" viewBox="0 0 52 52" fill="none">
-                  <motion.circle cx="26" cy="26" r="24" stroke="#ffb88c" strokeWidth="2" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7 }} />
-                  <motion.path d="M15 27l8 8 14-16" stroke="#ffb88c" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.5, duration: 0.5 }} />
-                </motion.svg>
-                <h3 className="font-display text-3xl font-medium">Message sent.</h3>
-                <p className="text-white/60">Thanks for reaching out. I'll get back to you soon.</p>
-                <button onClick={() => setStatus('idle')} className="font-mono text-xs tracking-widest text-peach underline-offset-4 hover:underline">
-                  Send another
-                </button>
-              </motion.div>
-            ) : (
-              <motion.form key="form" onSubmit={onSubmit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
-                <input type="text" name="botcheck" tabIndex={-1} autoComplete="off" className="hidden" />
-                <input required name="name" placeholder="Your name" className={field} />
-                <input required type="email" name="email" placeholder="Your email" className={field} />
-                <textarea required name="message" rows={4} placeholder="Tell me about your idea…" className={`${field} resize-none`} />
-
-                <div className="flex flex-wrap items-center gap-5 pt-2">
-                  <Magnetic>
-                    <button
-                      type="submit"
-                      disabled={status === 'sending'}
-                      data-cursor="Send"
-                      className="btn-sweep rounded-full bg-peach px-8 py-4 text-sm text-ink disabled:opacity-60"
-                    >
-                      {status === 'sending' ? 'Sending…' : 'Send message →'}
-                    </button>
-                  </Magnetic>
-                  {status === 'error' && (
-                    <span className="text-sm text-rose">
-                      Couldn't send. Please email me directly at {profile.email}.
-                    </span>
-                  )}
-                  {!KEY && import.meta.env.DEV && (
-                    <span className="font-mono text-[10px] tracking-widest text-white/35">
-                      dev: no Web3Forms key — falls back to mailto
-                    </span>
-                  )}
-                </div>
-              </motion.form>
-            )}
-          </AnimatePresence>
-        </div>
+        <ContactChat />
       </div>
     </section>
   )

@@ -5,7 +5,7 @@
 //    or its live (homepage) URL appears in that project's links, so nothing shows up twice.
 //  • Every other chosen repo becomes a project (title, summary, screenshot, tags, links).
 
-const PALETTE = ['#ffb88c', '#8ef0d0', '#ff8fb1', '#b9a5ff', '#8ea8ff', '#ffd98c']
+const PALETTE = ['#ffb88c', '#2fe6b0', '#ff5a94', '#9a72ff', '#8ea8ff', '#ffd98c']
 const DAY = 24 * 3600 * 1000
 
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)

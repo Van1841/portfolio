@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 70" width="320" height="70" role="img" aria-label="see more on my portfolio →">
+<style>
+  text{font-family:'Quicksand','Nunito','Segoe UI Rounded','Segoe UI',system-ui,-apple-system,sans-serif;fill:#3d3360}
+  .mono{font-family:'Cascadia Code','JetBrains Mono',Consolas,Menlo,monospace}
+  .c{transform-box:fill-box;transform-origin:center}
+  .float{animation:float 5s ease-in-out infinite}
+  .bob{animation:bob 3.4s ease-in-out infinite}
+  .tw{animation:tw 2.6s ease-in-out infinite}
+  .spin{animation:spin 14s linear infinite}
+  .drift{animation:drift 16s ease-in-out infinite alternate}
+  .blink{animation:blink 4.5s infinite}
+  @keyframes float{50%{transform:translateY(-16px)}}
+  @keyframes bob{50%{transform:translateY(-7px) rotate(4deg)}}
+  @keyframes tw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes drift{to{transform:translate(70px,34px) scale(1.18)}}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.bob2{animation:b2 2.8s ease-in-out infinite}
+  @keyframes b2{50%{transform:translateY(-6px)}}
+  .shine{animation:sh 3.5s ease-in-out infinite}
+  @keyframes sh{40%,100%{transform:translateX(420px)}}</style>
+<clipPath id="b"><rect x="8" y="12" width="304" height="48" rx="24"/></clipPath>
+<g class="c bob2" style="animation-delay:0s">
+  <rect x="8" y="12" width="304" height="48" rx="24" fill="#f8d0de"/>
+  <g clip-path="url(#b)"><g transform="skewX(-20)"><rect class="shine" x="-30" y="0" width="34" height="70" fill="#fff" opacity=".6"/></g></g>
+  <rect x="8" y="12" width="304" height="48" rx="24" fill="none" stroke="#3d3360" stroke-width="2.5"/>
+  <text x="160" y="43" text-anchor="middle" font-size="19" font-weight="800">see more on my portfolio →</text>
+</g>
+</svg>

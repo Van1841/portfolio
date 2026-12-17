@@ -4,7 +4,7 @@ export default function Footer() {
     else window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   return (
-    <footer className="relative border-t border-white/10 px-5 py-8 md:px-10">
+    <footer id="site-footer" className="relative border-t border-white/10 px-5 py-8 md:px-10">
       <p className="text-center text-sm text-white/45">
         Made with too much chai, a few hundred console.log()s and zero regrets.
       </p>

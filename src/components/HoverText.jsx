@@ -2,7 +2,7 @@
  * Splits text into letters that lift and tilt as the cursor passes over them.
  * `gradient` paints one continuous gradient across all the letters.
  */
-const GRAD = 'linear-gradient(100deg,#ffb88c,#ff8fb1 35%,#b9a5ff 70%,#8ef0d0)'
+const GRAD = 'linear-gradient(100deg,#ffb88c,#ff5a94 35%,#9a72ff 70%,#2fe6b0)'
 
 export default function HoverText({ children, className = '', gradient = false }) {
   const text = String(children)

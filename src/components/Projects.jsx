@@ -7,8 +7,21 @@ import ProjectModal from './ProjectModal'
 import PhoneShowcase from './phone/PhoneShowcase'
 import BrowserShowcase from './browser/BrowserShowcase'
 
-/** Browser-style frame. Shows the screenshot if it exists, otherwise an animated mock. */
-function MockFrame({ project }) {
+/** A row of film-reel sprocket holes along one edge of the filmstrip frame. */
+function Sprockets({ side }) {
+  const holes = Array.from({ length: 16 })
+  return (
+    <div className={`absolute inset-x-0 z-20 flex justify-between px-3 ${side === 'top' ? 'top-0 h-4 md:h-5' : 'bottom-0 h-4 md:h-5'}`}>
+      {holes.map((_, i) => (
+        <span key={i} className="my-auto h-[60%] w-[6px] rounded-[2px] bg-black/70 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] md:w-[8px]" />
+      ))}
+    </div>
+  )
+}
+
+/** Browser-style frame, presented as a literal frame of film — sprocket holes, a leader-style
+ * frame number, warm celluloid edge — since these featured projects are shown as a reel. */
+function MockFrame({ project, index = 0 }) {
   const [ok, setOk] = useState(true)
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
@@ -29,8 +42,16 @@ function MockFrame({ project }) {
     <div style={{ perspective: 1200 }} onMouseMove={onMove} onMouseLeave={onLeave} className="w-full">
       <motion.div
         style={{ rotateX: rx, rotateY: ry, transformStyle: 'preserve-3d', boxShadow: `0 40px 120px -30px ${project.accent}66` }}
-        className="relative overflow-hidden rounded-2xl border border-white/15 bg-[#0b0b14]"
+        className="relative overflow-hidden rounded-xl border border-black/60 bg-[#111] p-4 pt-5 md:p-5 md:pt-6"
       >
+        {/* celluloid edge: sprocket holes + a hand-written frame number, like a strip of film */}
+        <Sprockets side="top" />
+        <Sprockets side="bottom" />
+        <span className="pointer-events-none absolute left-3 top-1.5 z-20 font-mono text-[9px] tracking-widest text-white/30 md:left-4">
+          FRAME {String(index + 1).padStart(3, '0')}
+        </span>
+
+        <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-[#0b0b14]">
         <div className="flex items-center gap-2 border-b border-white/10 bg-white/5 px-4 py-3">
           <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
@@ -54,7 +75,7 @@ function MockFrame({ project }) {
           <div className="absolute inset-0 overflow-hidden">
             <div
               className="absolute inset-0 opacity-40"
-              style={{ background: `radial-gradient(circle at 30% 20%, ${project.accent}, transparent 55%), radial-gradient(circle at 80% 80%, #8ef0d055, transparent 50%)` }}
+              style={{ background: `radial-gradient(circle at 30% 20%, ${project.accent}, transparent 55%), radial-gradient(circle at 80% 80%, #2fe6b055, transparent 50%)` }}
             />
             <div className="absolute inset-0 grid-bg opacity-40" />
             <div className="absolute inset-0 flex flex-col justify-between p-6 md:p-8">
@@ -80,6 +101,7 @@ function MockFrame({ project }) {
             {!ok && <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/10 to-transparent" style={{ animation: 'scan 3.5s linear infinite' }} />}
           </div>
         </div>
+        </div>
       </motion.div>
     </div>
   )
@@ -90,7 +112,7 @@ function Panel({ project, index, total, onOpen, stacked = false }) {
     <div className={stacked ? 'w-full px-5' : 'flex h-screen w-screen shrink-0 items-center px-5 md:px-10'}>
       <div className={`mx-auto grid w-full max-w-7xl items-center gap-5 md:grid-cols-[1.15fr_1fr] md:gap-14 ${stacked ? '' : 'pb-14 pt-32 md:pb-0 md:pt-16'}`}>
         <div onClick={(e) => onOpen(project, e.currentTarget.getBoundingClientRect())} data-cursor="Open" className="w-full">
-          <MockFrame project={project} />
+          <MockFrame project={project} index={index} />
         </div>
 
         <div>

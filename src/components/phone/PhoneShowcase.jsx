@@ -163,7 +163,7 @@ export default function PhoneShowcase({ apps, ready, onOpenApp, onBack }) {
             />
             <motion.div
               aria-hidden
-              className="absolute -left-10 top-1/4 h-56 w-56 rounded-full bg-[#8ef0d0]/25 blur-3xl"
+              className="absolute -left-10 top-1/4 h-56 w-56 rounded-full bg-[#2fe6b0]/25 blur-3xl"
               animate={{ x: [0, 60, 0], y: [0, 40, 0] }}
               transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
             />
@@ -290,7 +290,7 @@ export default function PhoneShowcase({ apps, ready, onOpenApp, onBack }) {
                 animate={ready ? { y: 0, opacity: 1 } : { y: 60, opacity: 0 }}
                 transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.1 }}
               >
-                <DockIcon label="GitHub" href={profile.github} bg="linear-gradient(150deg,#f3efff,#b9a5ff)">
+                <DockIcon label="GitHub" href={profile.github} bg="linear-gradient(150deg,#f3efff,#9a72ff)">
                   <GithubIcon />
                 </DockIcon>
                 <DockIcon label="LinkedIn" href={profile.linkedin} bg="linear-gradient(150deg,#59a8ff,#0a66c2)" fg="#fff">

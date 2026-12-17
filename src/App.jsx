@@ -8,10 +8,13 @@ import Gate from './components/Gate'
 import Cursor from './components/Cursor'
 import ScrollProgress from './components/ScrollProgress'
 import Nav from './components/Nav'
+import FloatingAvatar from './components/FloatingAvatar'
+import CoffeeFab from './components/CoffeeFab'
 import Hero from './components/Hero'
 import Marquee from './components/Marquee'
 import About from './components/About'
 import Experience from './components/Experience'
+import TrainExperience from './components/TrainExperience'
 import Projects from './components/Projects'
 import Skills from './components/Skills'
 import Achievements from './components/Achievements'
@@ -104,6 +107,8 @@ function Site() {
       <ScrollProgress />
       <Backdrop />
       <Nav visible={entered} />
+      {entered && <FloatingAvatar />}
+      {entered && <CoffeeFab />}
       <Captions />
       <FontSwitcher />
 
@@ -112,6 +117,7 @@ function Site() {
         <Marquee items={marqueeItems} baseVelocity={-1} className="py-4 text-[clamp(1rem,1.8vw,1.4rem)] font-normal leading-none text-white/40" />
         <About />
         <Experience />
+        <TrainExperience />
         <Projects />
         <Skills />
         <Achievements />

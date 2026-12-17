@@ -62,9 +62,15 @@ export default function Nav({ visible }) {
       transition={{ duration: 0.9, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
       className="fixed left-0 right-0 top-0 z-[85] flex items-center justify-between px-5 py-5 md:px-10"
     >
-      <button onClick={() => go('hero')} data-cursor="Top" className="font-display text-xl font-medium tracking-tight">
-        VB<span className="text-peach">.</span>
-      </button>
+      {/* the real avatar img lives in FloatingAvatar, which sits over this exact spot when idle,
+          grows into the About section's free space on scroll, then settles into the Contact badge */}
+      <button
+        id="nav-avatar-anchor"
+        onClick={() => go('hero')}
+        data-cursor="Top"
+        aria-label="Vanshika Bhojani — back to top"
+        className="block h-9 w-9 shrink-0 overflow-hidden rounded-full bg-white/5 ring-1 ring-white/20"
+      />
 
       <nav className="glass absolute left-1/2 hidden -translate-x-1/2 items-center gap-10 rounded-full px-11 py-4 md:flex">
         {links.map((l) => (

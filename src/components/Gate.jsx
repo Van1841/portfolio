@@ -27,10 +27,10 @@ const chapters = [
 // dot colour = family: peach languages · lilac frontend · mint backend · blue data & cloud · rose AI
 const skillChips = [
   ['Java', '#ffb88c'], ['Python', '#ffb88c'], ['TypeScript', '#ffb88c'], ['SQL', '#ffb88c'],
-  ['React', '#b9a5ff'], ['Next.js', '#b9a5ff'], ['Tailwind', '#b9a5ff'],
-  ['Node.js', '#8ef0d0'], ['Spring Boot', '#8ef0d0'], ['REST APIs', '#8ef0d0'],
+  ['React', '#9a72ff'], ['Next.js', '#9a72ff'], ['Tailwind', '#9a72ff'],
+  ['Node.js', '#2fe6b0'], ['Spring Boot', '#2fe6b0'], ['REST APIs', '#2fe6b0'],
   ['MongoDB', '#7ec8ff'], ['PostgreSQL', '#7ec8ff'], ['Redis', '#7ec8ff'], ['AWS', '#7ec8ff'], ['Docker', '#7ec8ff'],
-  ['AI Agents', '#ff8fb1'], ['RAG', '#ff8fb1'], ['MCP', '#ff8fb1'],
+  ['AI Agents', '#ff5a94'], ['RAG', '#ff5a94'], ['MCP', '#ff5a94'],
 ]
 
 function Clock() {
@@ -65,7 +65,7 @@ function Planet() {
         <div
           className="absolute inset-0 rounded-full"
           style={{
-            background: 'radial-gradient(circle at 32% 28%, #ffe6d4, #ffb88c 38%, #ff8fb1 70%, #6d4390)',
+            background: 'radial-gradient(circle at 32% 28%, #ffe6d4, #ffb88c 38%, #ff5a94 70%, #6d4390)',
             boxShadow: '0 0 34px 6px rgba(255,150,160,0.4)',
           }}
         />
@@ -106,44 +106,52 @@ export default function Gate({ onEnter }) {
   }
 
   const rootRef = useRef(null)
+  const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-  // entering: once, from any route (buttons, chapter pills, scrolling down)
+  // entering: once, from any route (buttons, chapter pills, or scrolling on)
   const fired = useRef(false)
   const wantsIn = useRef(false)
-  const [going, setGoing] = useState(false) // the dots are bursting into streaks
+  const choice = useRef({ withVoice: true, chapter: undefined })
+  const [going, setGoing] = useState(false) // dots explode outward, then the real site takes over
+  const chromeOpacity = 1
+
   const enter = useCallback(
     (withVoice, chapter) => {
       if (fired.current) return
       fired.current = true
+      choice.current = { withVoice, chapter }
       setGoing(true)
-      // let the soft streak burst be seen before the screen wipes away (skipped for people who prefer less motion)
-      const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      setTimeout(() => onEnter(withVoice, chapter), calm ? 0 : 750)
+      setTimeout(() => onEnter(choice.current.withVoice, choice.current.chapter), reducedMotion ? 0 : 750)
     },
-    [onEnter],
+    [reducedMotion, onEnter],
   )
 
-  // scrolling down (wheel, swipe up, ↓ / space / page-down) walks in with voice
+  // scrolling on (wheel, touch swipe up, ↓ / space / page-down) enters, same as the buttons
   useEffect(() => {
-    const trigger = () => {
-      if (ready) enter(true)
-      else wantsIn.current = true // waits for the portrait to finish assembling
+    const nudge = (d) => {
+      if (fired.current || d <= 0) return
+      if (!ready) {
+        wantsIn.current = true
+        return
+      }
+      enter(true)
     }
-    const wheel = (e) => {
-      if (e.deltaY > 12) trigger()
-    }
+    const wheel = (e) => nudge(e.deltaY)
     let ty = null
     const ts = (e) => {
       ty = e.touches[0].clientY
     }
     const tm = (e) => {
-      if (ty !== null && ty - e.touches[0].clientY > 40) trigger()
+      if (ty === null) return
+      const cy = e.touches[0].clientY
+      nudge(ty - cy)
+      ty = cy
     }
     const key = (e) => {
       if (e.key === ' ' && e.target?.closest?.('button')) return
       if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
         e.preventDefault()
-        trigger()
+        nudge(1)
       }
     }
     window.addEventListener('wheel', wheel, { passive: true })
@@ -158,8 +166,12 @@ export default function Gate({ onEnter }) {
     }
   }, [ready, enter])
 
+  // if they'd already started scrolling before she finished assembling, enter as soon as she's ready
   useEffect(() => {
-    if (ready && wantsIn.current) enter(true)
+    if (ready && wantsIn.current) {
+      wantsIn.current = false
+      enter(true)
+    }
   }, [ready, enter])
 
   // gentle mouse parallax for the side panels and rings
@@ -186,7 +198,7 @@ export default function Gate({ onEnter }) {
     <motion.div
       ref={rootRef}
       initial={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-      exit={{ clipPath: 'inset(0% 0% 100% 0%)', transition: { duration: 1.1, ease: [0.76, 0, 0.24, 1] } }}
+      exit={{ clipPath: 'circle(0% at 50% 55%)', transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] } }}
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-black px-6 text-center"
     >
       {/* ambient glow + faint dot grid */}
@@ -220,33 +232,35 @@ export default function Gate({ onEnter }) {
         />
       </div>
 
-      {/* corner details */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.4, duration: 1 }}
-        className="pointer-events-none absolute inset-x-6 top-5 flex items-start justify-between text-xs text-white/40 md:inset-x-10 md:top-7"
-      >
-        <span>portfolio · {new Date().getFullYear()}</span>
-        <span className="text-right">
-          {profile.location}
-          <span className="ml-3 tabular-nums text-white/55">
-            <Clock />
+      {/* corner details — fade out as the zoom begins */}
+      <motion.div style={{ opacity: chromeOpacity }}>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4, duration: 1 }}
+          className="pointer-events-none absolute inset-x-6 top-5 flex items-start justify-between text-xs text-white/40 md:inset-x-10 md:top-7"
+        >
+          <span>portfolio · {new Date().getFullYear()}</span>
+          <span className="text-right">
+            {profile.location}
+            <span className="ml-3 tabular-nums text-white/55">
+              <Clock />
+            </span>
           </span>
-        </span>
-      </motion.div>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.6, duration: 1 }}
-        className="pointer-events-none absolute inset-x-6 bottom-5 flex items-end justify-between text-xs text-white/35 md:inset-x-10 md:bottom-7"
-      >
-        <span>made with too much chai</span>
-        <span>scroll to explore ↓</span>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.6, duration: 1 }}
+          className="pointer-events-none absolute inset-x-6 bottom-5 flex items-end justify-between text-xs text-white/35 md:inset-x-10 md:bottom-7"
+        >
+          <span>made with too much chai</span>
+          <span>scroll to explore ↓</span>
+        </motion.div>
       </motion.div>
 
       {/* left: code window — the three dots actually work */}
-      <motion.div style={{ x: lx, y: ly }} className="absolute left-[4vw] top-1/2 hidden w-[clamp(250px,23vw,350px)] -translate-y-1/2 xl:block">
+      <motion.div style={{ x: lx, y: ly, opacity: chromeOpacity }} className="absolute left-[4vw] top-1/2 hidden w-[clamp(250px,23vw,350px)] -translate-y-1/2 xl:block">
         <div className="relative">
           <motion.div
             variants={winVariants}
@@ -327,7 +341,7 @@ export default function Gate({ onEnter }) {
       </motion.div>
 
       {/* right: voice tour + floating stack */}
-      <motion.div style={{ x: rx, y: ry }} className="absolute right-[4vw] top-1/2 z-20 hidden w-[clamp(250px,23vw,350px)] -translate-y-1/2 xl:block">
+      <motion.div style={{ x: rx, y: ry, opacity: chromeOpacity }} className="absolute right-[4vw] top-1/2 z-20 hidden w-[clamp(250px,23vw,350px)] -translate-y-1/2 xl:block">
         <motion.div
           initial={{ opacity: 0, x: 40 }}
           animate={{ opacity: 1, x: 0 }}
@@ -394,10 +408,12 @@ export default function Gate({ onEnter }) {
             </motion.div>
           </div>
         </motion.div>
-        <DotPortrait src="/me.jpg" onProgress={onProgress} onReady={onReady} explode={going} />
+        <div className="relative z-30 aspect-[4/5] h-[min(52dvh,500px)]">
+          <DotPortrait src="/me.jpg" onProgress={onProgress} onReady={onReady} explode={going} />
+        </div>
       </div>
 
-      <div className="relative mt-6 flex flex-col items-center">
+      <motion.div style={{ opacity: chromeOpacity }} className="relative mt-6 flex flex-col items-center">
         <h1 className="font-display text-2xl font-medium text-white/90 md:text-3xl">Vanshika Bhojani</h1>
         <p className="mt-1 font-mono text-xs text-white/40">{ready ? 'ready' : `assembling… ${pct}%`}</p>
 
@@ -473,7 +489,7 @@ export default function Gate({ onEnter }) {
             click to enter · or just scroll down
           </motion.p>
         </motion.div>
-      </div>
+      </motion.div>
     </motion.div>
   )
 }
