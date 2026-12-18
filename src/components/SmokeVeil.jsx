@@ -82,7 +82,7 @@ export function SmokeVeil({ coverProgress, clearProgress, chimneyOrigin }) {
       const ox = origin.x * w
       const oy = origin.y * h
 
-      const solidVeilAlpha = smoothstep(0.48, 0.92, cover) * (1 - smoothstep(0.0, 0.58, clear)) * 0.65
+      const solidVeilAlpha = smoothstep(0.48, 0.92, cover) * (1 - smoothstep(0.0, 0.58, clear)) * 0.58
 
       if (solidVeilAlpha > 0.005) {
         ctx.save()
@@ -92,7 +92,7 @@ export function SmokeVeil({ coverProgress, clearProgress, chimneyOrigin }) {
         ctx.restore()
       }
 
-      const overallAlpha = smoothstep(0.0, 0.22, cover) * (1 - smoothstep(0.45, 0.99, clear))
+      const overallAlpha = smoothstep(0.0, 0.22, cover) * (1 - smoothstep(0.45, 0.99, clear)) * 0.88
 
       if (overallAlpha > 0.005) {
         for (let i = 0; i < CLOUD_LOBES.length; i++) {
@@ -116,7 +116,7 @@ export function SmokeVeil({ coverProgress, clearProgress, chimneyOrigin }) {
           if (lobeFade <= 0.01) continue
 
           ctx.save()
-          ctx.globalAlpha = Math.min(1, lobeFade * 0.7)
+          ctx.globalAlpha = Math.min(1, lobeFade * 0.62)
           ctx.drawImage(stamp, cx - radius, cy - radius, radius * 2, radius * 2)
           ctx.restore()
         }

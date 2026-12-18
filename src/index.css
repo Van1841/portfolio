@@ -25,6 +25,38 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Pastel accents keep the dark stage while lending the portfolio a softer, more playful edge. */
+:root {
+  --color-lilac: #c6a9ff;
+  --color-rose: #ffb9d5;
+  --color-mint: #9cebd9;
+  --color-peach: #ffd0ad;
+  --pastel-cream: #fff0df;
+}
+
+.portrait-orbit::before,
+.portrait-orbit::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.portrait-orbit::before {
+  background: conic-gradient(from 0deg, transparent 0 58%, #ffd0ad 65%, #ff9fcb 74%, #c6a9ff 84%, #9cebd9 94%, transparent 100%);
+  animation: portrait-orbit-spin 5s linear infinite;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+}
+.portrait-orbit::after {
+  inset: 5px;
+  border: 1px solid rgba(255, 240, 223, .65);
+  box-shadow: 0 0 22px rgba(198, 169, 255, .3), inset 0 0 16px rgba(255, 159, 203, .14);
+}
+@keyframes portrait-orbit-spin { to { transform: rotate(360deg); } }
+.about-stat { background: linear-gradient(145deg, rgba(198,169,255,.12), rgba(255,159,203,.08) 52%, rgba(156,235,217,.08)); }
+@media (prefers-reduced-motion: reduce) { .portrait-orbit::before { animation: none; } }
+
 ::selection {
   background: #ffb88c;
   color: #0d0820;
@@ -69,7 +101,7 @@ html.lenis body {
 }
 
 .grad-text {
-  background: linear-gradient(100deg, #ffb88c, #ff5a94 35%, #9a72ff 65%, #2fe6b0 100%);
+  background: linear-gradient(100deg, #ffd0ad, #ffb9d5 35%, #c6a9ff 65%, #9cebd9 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -179,6 +211,9 @@ html.lenis body {
 }
 @keyframes spin-a {
   to { --a: 360deg; }
+}
+@keyframes spin-vinyl {
+  to { transform: rotate(360deg); }
 }
 
 @keyframes floaty {

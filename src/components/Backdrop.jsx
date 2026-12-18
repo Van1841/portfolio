@@ -9,10 +9,12 @@ const glow = (a, b) =>
   `radial-gradient(60vmax 60vmax at 8% 6%, ${a}2b, transparent 70%), radial-gradient(55vmax 55vmax at 95% 100%, ${b}22, transparent 70%)`
 
 const SETS = [
-  glow('#9a72ff', '#ff5a94'),
-  glow('#ff5a94', '#2fe6b0'),
-  glow('#2fe6b0', '#9a72ff'),
-  glow('#ffb88c', '#9a72ff'),
+  // Lavender + peach for the opening, then blush, mint, and buttercream in a
+  // slow scroll-linked sequence. Muted enough to sit behind the dark content.
+  glow('#c6a9ff', '#ffd0ad'),
+  glow('#ffb9d5', '#c6a9ff'),
+  glow('#9cebd9', '#b7c8ff'),
+  glow('#ffd0ad', '#c6a9ff'),
 ]
 
 export default function Backdrop() {
@@ -47,7 +49,7 @@ export default function Backdrop() {
         style={{
           x: sx,
           y: sy,
-          background: 'radial-gradient(closest-side, rgba(185,165,255,0.14), transparent)',
+          background: 'radial-gradient(closest-side, rgba(255,222,230,0.16), transparent)',
           willChange: 'transform',
         }}
         className="pointer-events-none absolute left-0 top-0 hidden h-[700px] w-[700px] md:block"

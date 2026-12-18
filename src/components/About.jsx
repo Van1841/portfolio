@@ -33,9 +33,10 @@ function AboutAvatar() {
         animate={{ rotateY: spins * 360 }}
         transition={{ duration: 1.1, ease: [0.65, 0, 0.35, 1] }}
         style={{ transformStyle: 'preserve-3d' }}
-        className="relative block h-44 w-44 cursor-pointer overflow-hidden rounded-full shadow-xl ring-1 ring-white/15"
+        className="portrait-orbit relative block h-44 w-44 cursor-pointer overflow-hidden rounded-full shadow-xl"
       >
         <BlinkingAvatar />
+        <span className="portrait-orbit__ring" aria-hidden="true" />
       </motion.button>
     </div>
   )
@@ -76,7 +77,7 @@ export default function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-10%' }}
             transition={{ delay: i * 0.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-ink/80 p-6 md:p-10"
+          className="about-stat p-6 md:p-10"
           >
             <div className={`grad-text font-display font-medium ${s.text ? 'text-[1.7rem] sm:text-4xl md:text-5xl' : 'text-5xl md:text-6xl'}`}>
               {s.text ?? <Counter to={s.to} suffix={s.suffix} />}

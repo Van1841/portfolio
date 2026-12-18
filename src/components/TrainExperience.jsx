@@ -11,15 +11,8 @@ function smoothstep(edge0, edge1, x) {
   return t * t * (3 - 2 * t)
 }
 
-// one short fact per cargo wagon — the train tells a little bit of the story as it circles by
-const WAGON_FACTS = [
-  { emoji: '🎓', label: 'B.Tech CSE, VIT' },
-  { emoji: '💼', label: 'Associate PE @ Skyshine' },
-  { emoji: '🛠️', label: 'Java · Node.js · React' },
-  { emoji: '📉', label: '25% less code complexity' },
-  { emoji: '✅', label: '40% higher test coverage' },
-  { emoji: '🛍️', label: '200+ sellers onboarded' },
-]
+// Labels are intentionally omitted from the wagons: the shipped work and impact live in Projects.
+const WAGON_FACTS = []
 
 /**
  * A full 3D interlude, ported from the "Timberline Express" reference project: a toy train
