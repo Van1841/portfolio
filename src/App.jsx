@@ -32,7 +32,7 @@ function Site() {
 
   // smooth scroll
   useEffect(() => {
-    const lenis = new Lenis({ lerp: 0.085, smoothWheel: true })
+    const lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 0.95 })
     window.__lenis = lenis
     if (!toContact) lenis.stop() // locked until the visitor enters
     let id

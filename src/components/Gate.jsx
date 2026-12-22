@@ -2,19 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { profile } from '../data'
 import Magnetic from './Magnetic'
-import DotPortrait from './DotPortrait'
+import AvatarHead from './AvatarHead'
 
-const codeLines = [
-  [['const ', 'k'], ['vanshika', 'v'], [' = {', 'p']],
-  [['  role', 'k'], [': ', 'p'], ['"Associate Product Engineer"', 's'], [',', 'p']],
-  [['  stack', 'k'], [': ', 'p'], ['["Java", "Spring Boot", "Node", "React"]', 's'], [',', 'p']],
-  [['  building', 'k'], [': ', 'p'], ['"things that scale"', 's'], [',', 'p']],
-  [['  chai', 'k'], [': ', 'p'], ['Infinity', 'n'], [',', 'p']],
-  [['}', 'p']],
-]
-const tone = { k: 'text-lilac', v: 'text-peach', p: 'text-white/35', s: 'text-mint', n: 'text-rose' }
+// (the old dotted-portrait intro is saved in docs/Gate.dotted.jsx.bak, the dot image in originals/dot-img.png)
 
-// chapter pills on the voice-tour card: click one to enter with voice and land right there
+// chapter pills: click one to enter with voice and land right there
 const chapters = [
   ['hero', 'start from the top'],
   ['about', 'who I am'],
@@ -24,14 +16,6 @@ const chapters = [
   ['achievements', 'a few wins'],
   ['contact', 'say hi'],
 ]
-// dot colour = family: peach languages · lilac frontend · mint backend · blue data & cloud · rose AI
-const skillChips = [
-  ['Java', '#ffb88c'], ['Python', '#ffb88c'], ['TypeScript', '#ffb88c'], ['SQL', '#ffb88c'],
-  ['React', '#9a72ff'], ['Next.js', '#9a72ff'], ['Tailwind', '#9a72ff'],
-  ['Node.js', '#2fe6b0'], ['Spring Boot', '#2fe6b0'], ['REST APIs', '#2fe6b0'],
-  ['MongoDB', '#7ec8ff'], ['PostgreSQL', '#7ec8ff'], ['Redis', '#7ec8ff'], ['AWS', '#7ec8ff'], ['Docker', '#7ec8ff'],
-  ['AI Agents', '#ff5a94'], ['RAG', '#ff5a94'], ['MCP', '#ff5a94'],
-]
 
 function Clock() {
   const [now, setNow] = useState(() => new Date())
@@ -39,92 +23,61 @@ function Clock() {
     const t = setInterval(() => setNow(new Date()), 1000)
     return () => clearInterval(t)
   }, [])
-  return (
-    <>
-      {now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })}
-    </>
-  )
+  return <>{now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).toUpperCase()}</>
 }
 
-const winVariants = {
-  open: { scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 170, damping: 15 } },
-  max: { scale: 1.14, opacity: 1, transition: { type: 'spring', stiffness: 170, damping: 16 } },
-  bye: { scale: 0.04, opacity: 0, transition: { duration: 0.55, ease: [0.5, 0, 0.75, 0] } },
-}
+const ease = [0.16, 1, 0.3, 1]
 
-/** A tiny planet: shows up where the window shrank, waves bye, then drifts away. */
-function Planet() {
-  return (
-    <motion.div
-      initial={{ scale: 0, opacity: 0 }}
-      animate={{ scale: [0, 1.15, 1], opacity: 1, transition: { delay: 0.4, duration: 0.6 } }}
-      exit={{ x: -70, y: -110, scale: 0.25, opacity: 0, transition: { duration: 1, ease: [0.5, 0, 0.9, 0.4] } }}
-      className="pointer-events-none absolute left-1/2 top-1/2 -ml-6 -mt-6"
-    >
-      <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }} className="relative h-12 w-12">
-        <div
-          className="absolute inset-0 rounded-full"
-          style={{
-            background: 'radial-gradient(circle at 32% 28%, #ffe6d4, #ffb88c 38%, #ff5a94 70%, #6d4390)',
-            boxShadow: '0 0 34px 6px rgba(255,150,160,0.4)',
-          }}
-        />
-        <div className="absolute left-1/2 top-1/2 h-[24px] w-[86px] -translate-x-1/2 -translate-y-1/2 -rotate-[20deg] rounded-[50%] border border-lilac/80" />
-        <motion.div
-          initial={{ opacity: 0, y: 6, scale: 0.8 }}
-          animate={{ opacity: 1, y: 0, scale: 1, transition: { delay: 0.85, duration: 0.4 } }}
-          className="glass absolute -top-11 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs text-white/90"
-        >
-          bye 👋
-        </motion.div>
-      </motion.div>
-    </motion.div>
-  )
-}
+// she says something new every few seconds; click the bubble to hear the next one
+const SAYS = [
+  "hi! i'm vanshika 👋",
+  'it works on my machine',
+  'my code comments are 40% puns',
+  'i debug with my earphones on',
+  'have you tried turning it off and on?',
+  'psst, scroll down, I talk',
+  'this site has a train. really.',
+]
 
-/** Intro: your photo assembles out of dots on a black screen. Also the click that unlocks audio. */
+/** First page: your avatar, following the cursor. Also the click that unlocks audio. */
 export default function Gate({ onEnter }) {
-  const [pct, setPct] = useState(0)
   const [ready, setReady] = useState(false)
-  const onProgress = useCallback((n) => setPct(n), [])
   const onReady = useCallback(() => setReady(true), [])
-
-  // about.js window: open · max · bye (shrinks into a planet) · gone
-  const [win, setWin] = useState('open')
-  const [nope, setNope] = useState(false)
-
-  const minimise = () => {
-    if (win === 'bye' || win === 'gone') return
-    setWin('bye')
-    setTimeout(() => setWin((w) => (w === 'bye' ? 'gone' : w)), 2100)
-  }
-  const toggleMax = () => setWin((w) => (w === 'max' ? 'open' : w === 'open' ? 'max' : w))
-  const closeTry = () => {
-    if (win === 'bye' || win === 'gone') return
-    setNope(true)
-    setTimeout(() => setNope(false), 1500)
-  }
-
-  const rootRef = useRef(null)
   const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const [say, setSay] = useState(0)
+  const [flight, setFlight] = useState(0)
 
-  // entering: once, from any route (buttons, chapter pills, or scrolling on)
+  // entering: once, from any route (buttons, chapter pills, nav, or scrolling on)
   const fired = useRef(false)
   const wantsIn = useRef(false)
-  const choice = useRef({ withVoice: true, chapter: undefined })
-  const [going, setGoing] = useState(false) // dots explode outward, then the real site takes over
-  const chromeOpacity = 1
+  const [going, setGoing] = useState(false)
 
   const enter = useCallback(
     (withVoice, chapter) => {
       if (fired.current) return
       fired.current = true
-      choice.current = { withVoice, chapter }
       setGoing(true)
-      setTimeout(() => onEnter(choice.current.withVoice, choice.current.chapter), reducedMotion ? 0 : 750)
+      setTimeout(() => onEnter(withVoice, chapter), reducedMotion ? 0 : 750)
     },
     [reducedMotion, onEnter],
   )
+
+  useEffect(() => {
+    if (!ready) return
+    const t = setInterval(() => setSay((v) => (v + 1) % SAYS.length), 4200)
+    return () => clearInterval(t)
+  }, [ready, say])
+
+  // a little plane crosses the top, once soon after she wakes up and once more later
+  useEffect(() => {
+    if (!ready || reducedMotion) return
+    const a = setTimeout(() => setFlight(1), 2200)
+    const b = setTimeout(() => setFlight(2), 15000)
+    return () => {
+      clearTimeout(a)
+      clearTimeout(b)
+    }
+  }, [ready, reducedMotion])
 
   // scrolling on (wheel, touch swipe up, ↓ / space / page-down) enters, same as the buttons
   useEffect(() => {
@@ -166,7 +119,6 @@ export default function Gate({ onEnter }) {
     }
   }, [ready, enter])
 
-  // if they'd already started scrolling before she finished assembling, enter as soon as she's ready
   useEffect(() => {
     if (ready && wantsIn.current) {
       wantsIn.current = false
@@ -174,377 +126,347 @@ export default function Gate({ onEnter }) {
     }
   }, [ready, enter])
 
-  // gentle mouse parallax for the side panels and rings
+  // gentle mouse parallax for rings and floating stickers
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
   const sx = useSpring(mx, { stiffness: 60, damping: 18 })
   const sy = useSpring(my, { stiffness: 60, damping: 18 })
-  const lx = useTransform(sx, (v) => v * -14)
-  const ly = useTransform(sy, (v) => v * -10)
-  const rx = useTransform(sx, (v) => v * 14)
-  const ry = useTransform(sy, (v) => v * 10)
+  const rx = useTransform(sx, (v) => v * 26)
+  const ry = useTransform(sy, (v) => v * 18)
+  const lx = useTransform(sx, (v) => v * -20)
+  const ly = useTransform(sy, (v) => v * -14)
   useEffect(() => {
     const move = (e) => {
       mx.set(e.clientX / window.innerWidth - 0.5)
       my.set(e.clientY / window.innerHeight - 0.5)
     }
-    window.addEventListener('pointermove', move)
+    window.addEventListener('pointermove', move, { passive: true })
     return () => window.removeEventListener('pointermove', move)
   }, [mx, my])
 
-  const away = win === 'bye' || win === 'gone'
+  const fade = { opacity: going ? 0 : 1 }
 
   return (
     <motion.div
-      ref={rootRef}
       initial={{ clipPath: 'inset(0% 0% 0% 0%)' }}
       exit={{ clipPath: 'circle(0% at 50% 55%)', transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] } }}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-black px-6 text-center"
+      className="fixed inset-0 z-[100] overflow-hidden bg-[#05030c] text-[#f4efe9]"
     >
-      {/* ambient glow + faint dot grid */}
+      {/* same colour world as the rest of the site: deep plum, lilac + peach light, a blush glow behind her */}
       <div className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(60vmax 60vmax at 8% 6%, #c6a9ff2b, transparent 70%), radial-gradient(55vmax 55vmax at 95% 100%, #ffd0ad22, transparent 70%)' }} />
         <motion.div
-          animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0.75, 0.5] }}
-          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute left-1/2 top-[40%] h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(185,165,255,0.35), rgba(255,143,177,0.18) 45%, transparent 70%)' }}
+          animate={{ scale: [1, 1.1, 1], opacity: [0.7, 1, 0.7] }}
+          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute left-1/2 top-[44%] h-[78vmin] w-[78vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(255,185,213,0.34), rgba(198,169,255,0.2) 45%, transparent 70%)' }}
         />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_40%,rgba(0,0,0,0.6)_100%)]" />
+      </div>
+      <Dust />
+
+      {/* orbit rings behind her, the same ones the old dotted portrait had */}
+      <motion.div style={{ x: rx, y: ry }} className="pointer-events-none absolute left-1/2 top-[46%] z-[1] -translate-x-1/2 -translate-y-1/2">
+        <div className="relative h-[min(86dvh,860px)] w-[min(86dvh,860px)]">
+          <div className="absolute inset-0 rounded-full border border-white/[0.07]" />
+          <div className="absolute inset-[12%] rounded-full border border-white/[0.09]" />
+          <motion.div animate={{ rotate: 360 }} transition={{ duration: 40, repeat: Infinity, ease: 'linear' }} className="absolute inset-[5%] rounded-full border border-dashed border-lilac/30">
+            <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-peach shadow-[0_0_14px_3px_rgba(255,208,173,0.7)]" />
+          </motion.div>
+          <motion.div animate={{ rotate: -360 }} transition={{ duration: 28, repeat: Infinity, ease: 'linear' }} className="absolute inset-[19%] rounded-full border border-dashed border-rose/25">
+            <span className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-mint shadow-[0_0_12px_3px_rgba(156,235,217,0.6)]" />
+          </motion.div>
+        </div>
+      </motion.div>
+
+      {/* the avatar */}
+      <motion.div
+        initial={{ opacity: 0, y: 40, scale: 0.97 }}
+        animate={going ? { opacity: 0, scale: 1.12, y: -20 } : ready ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 40, scale: 0.97 }}
+        transition={{ duration: going ? 0.7 : 1.2, ease }}
+        className="gate-avatar"
+      >
+        <AvatarHead onReady={onReady} />
+      </motion.div>
+
+      {/* floating stickers + her speech bubble (large screens) */}
+      <motion.div style={{ x: lx, y: ly, ...fade }} className="pointer-events-none absolute inset-0 z-[5] hidden lg:block">
+        <Sticker className="left-[27%] top-[24%]" delay={1.3} tilt={-6}>
+          <span className="h-2 w-2 rounded-full bg-peach shadow-[0_0_8px_2px_rgba(255,208,173,0.7)]" /> tabs open: <b className="text-peach">47</b>
+        </Sticker>
+        <Sticker className="left-[63%] top-[36%]" delay={1.55} tilt={5}>
+          <span className="h-2 w-2 rounded-full bg-lilac shadow-[0_0_8px_2px_rgba(198,169,255,0.7)]" /> ctrl+z: <b className="text-lilac">best friend</b>
+        </Sticker>
+        <Sticker className="left-[30%] top-[45%]" delay={1.8} tilt={4}>
+          <span className="h-2 w-2 rounded-full bg-mint shadow-[0_0_8px_2px_rgba(156,235,217,0.7)]" /> open to work
+        </Sticker>
+      </motion.div>
+
+      <div className="pointer-events-none absolute left-[56%] top-[13vh] z-[6] hidden md:block" style={fade}>
+        <motion.button
+          type="button"
+          onClick={() => setSay((v) => (v + 1) % SAYS.length)}
+          data-cursor="Next"
+          initial={{ opacity: 0, scale: 0.6 }}
+          animate={ready ? { opacity: 1, scale: 1 } : {}}
+          transition={{ delay: 1.1, type: 'spring', stiffness: 200, damping: 14 }}
+          className="pointer-events-auto relative origin-bottom-left rounded-2xl rounded-bl-sm border border-white/15 bg-[#fff0df] px-4 py-2.5 text-[13px] font-medium text-ink shadow-[0_14px_40px_-10px_rgba(255,185,213,0.6)]"
+        >
+          <AnimatePresence mode="wait">
+            <motion.span key={say} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }} className="block whitespace-nowrap">
+              {SAYS[say]}
+            </motion.span>
+          </AnimatePresence>
+        </motion.button>
+      </div>
+
+      <Sparkle />
+      {flight > 0 && !going && <Plane key={flight} dir={flight % 2 ? 1 : -1} top={flight % 2 ? '11vh' : '17vh'} />}
+
+      {/* top bar */}
+      <motion.header
+        initial={{ opacity: 0, y: -14 }}
+        animate={{ opacity: going ? 0 : 1, y: 0 }}
+        transition={{ delay: 0.3, duration: 0.8 }}
+        className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-5 text-[11px] font-bold tracking-[0.08em] md:px-12 md:py-6"
+      >
+        <span className="tabular-nums">
+          <Clock />
+        </span>
+        <nav className="hidden items-center gap-3 md:flex">
+          {[
+            ['HOME', 'hero'],
+            ['WORK', 'work'],
+            ['CONTACT', 'contact'],
+          ].map(([t, c], i) => (
+            <span key={t} className="flex items-center gap-3">
+              {i > 0 && <span className="opacity-40">/</span>}
+              <button disabled={!ready} onClick={() => enter(true, c)} data-cursor="Go" className="gate-link disabled:cursor-wait">
+                {t}
+              </button>
+            </span>
+          ))}
+        </nav>
+        <Magnetic>
+          <button disabled={!ready} onClick={() => enter(true, 'contact')} data-cursor="Hi!" className="rounded-full bg-[#fff0df] px-5 py-3 text-[11px] font-bold tracking-[0.08em] text-ink transition hover:scale-105">
+            BOOK A CALL
+          </button>
+        </Magnetic>
+      </motion.header>
+
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: going ? 0 : ready ? 0.75 : 0 }}
+        transition={{ delay: 1.2, duration: 1 }}
+        className="pointer-events-none absolute left-1/2 top-20 z-10 -translate-x-1/2 whitespace-nowrap text-[11px] tracking-wide text-white/55 md:top-[84px]"
+      >
+        psst, move your cursor, she's watching <span className="text-rose">✦</span>
+      </motion.p>
+
+      {/* headline, bottom-left: same serif-italic voice as the name further down */}
+      <div className="absolute bottom-[13vh] left-5 z-10 md:bottom-[7vh] md:left-12">
         <motion.div
-          animate={{ x: [0, 40, 0], y: [0, -30, 0] }}
-          transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -left-[10vw] bottom-[-10vh] h-[45vmin] w-[45vmin] rounded-full opacity-40"
-          style={{ background: 'radial-gradient(circle, rgba(255,184,140,0.35), transparent 70%)' }}
-        />
-        <motion.div
-          animate={{ x: [0, -40, 0], y: [0, 30, 0] }}
-          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -right-[10vw] top-[-10vh] h-[45vmin] w-[45vmin] rounded-full opacity-40"
-          style={{ background: 'radial-gradient(circle, rgba(142,240,208,0.28), transparent 70%)' }}
-        />
-        <div
-          className="absolute inset-0 opacity-[0.22]"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: going ? 0 : 1, y: 0 }}
+          transition={{ delay: 0.5, duration: 0.8 }}
+          className="mb-5 flex items-center gap-3 text-sm text-white/75"
+        >
+          <span className="h-2 w-2 shrink-0 rounded-full bg-peach" style={{ animation: 'pulse-dot 1.6s infinite' }} />
+          {profile.tagline} · {profile.location}
+        </motion.div>
+        <h1 className="gate-h1 font-name font-semibold italic">
+          {[
+            ['backend brain,', false],
+            ['frontend heart,', false],
+            ['& terrible puns.', true],
+          ].map(([line, last], i) => (
+            <span key={line} className="-ml-[0.14em] block overflow-hidden pb-[0.24em] pl-[0.14em] pr-[0.1em]">
+              <motion.span
+                initial={{ y: '115%', rotate: 4 }}
+                animate={{ y: going ? '-115%' : 0, rotate: 0 }}
+                transition={{ delay: going ? i * 0.05 : 0.45 + i * 0.14, duration: 1.05, ease }}
+                className={`block whitespace-nowrap ${last ? 'grad-text' : ''}`}
+              >
+                {line}
+              </motion.span>
+            </span>
+          ))}
+        </h1>
+      </div>
+
+      {/* intro + buttons, bottom-right */}
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: going ? 0 : 1, y: 0 }}
+        transition={{ delay: 0.9, duration: 0.9, ease }}
+        className="absolute bottom-[8.5vh] right-5 z-20 hidden w-[min(310px,30vw)] text-[13.5px] leading-relaxed text-[#cfc9d3] md:bottom-[7vh] md:right-12 md:block"
+      >
+        <p>
+          Hi, I'm Vanshika, an Associate Product Engineer who builds backends, AI helpers and web apps that people actually enjoy using.
+        </p>
+        <p className="mt-3 text-[12px] text-white/45">This tour has my voice. It plays as you scroll, and you can mute it any time from the top-right.</p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <EnterButtons ready={ready} enter={enter} />
+        </div>
+        <div className="mt-5 hidden flex-col gap-2 xl:flex">
+          <ChapterPills ready={ready} onPick={(c) => enter(true, c)} />
+        </div>
+      </motion.div>
+
+      {/* phones: buttons sit under the headline */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: going ? 0 : 1 }}
+        transition={{ delay: 1, duration: 0.8 }}
+        className="absolute inset-x-5 bottom-4 z-20 flex flex-wrap items-center gap-3 md:hidden"
+      >
+        <EnterButtons ready={ready} enter={enter} small />
+      </motion.div>
+
+      {!ready && (
+        <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-center text-xs tracking-wide text-white/50">
+          <motion.div animate={{ rotate: 360, scale: [1, 1.3, 1] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }} className="mb-2 text-lg text-rose">
+            ✦
+          </motion.div>
+          waking her up…
+        </div>
+      )}
+    </motion.div>
+  )
+}
+
+/** A tiny plane with a dotted trail flies across the top, gently bobbing. */
+function Plane({ dir = 1, top = '11vh' }) {
+  return (
+    <motion.div
+      aria-hidden
+      initial={{ x: dir === 1 ? '-14vw' : '114vw', y: 0, rotate: dir === 1 ? -4 : 4 }}
+      animate={{ x: dir === 1 ? '114vw' : '-14vw', y: [0, -26, 6, -22], rotate: dir === 1 ? [-4, -9, 4, -6] : [4, 9, -4, 6] }}
+      transition={{ duration: 11, ease: 'linear' }}
+      className="pointer-events-none absolute left-0 z-[4]"
+      style={{ top }}
+    >
+      <div className="relative" style={{ transform: dir === 1 ? 'none' : 'scaleX(-1)' }}>
+        <span
+          className="absolute right-full top-1/2 h-px w-[13vw] -translate-y-1/2"
           style={{
-            backgroundImage: 'radial-gradient(rgba(255,255,255,0.55) 1px, transparent 1.2px)',
-            backgroundSize: '28px 28px',
-            maskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, transparent 28%, #000 85%)',
-            WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, transparent 28%, #000 85%)',
+            background: 'repeating-linear-gradient(90deg, rgba(255,240,223,.65) 0 7px, transparent 7px 14px)',
+            WebkitMaskImage: 'linear-gradient(to left, #000, transparent)',
+            maskImage: 'linear-gradient(to left, #000, transparent)',
           }}
         />
+        <svg width="46" height="22" viewBox="0 0 64 24" style={{ transform: 'scaleX(-1)', filter: 'drop-shadow(0 0 8px rgba(255,185,213,.7))' }}>
+          <path d="M2 12 L22 8 L40 1 L47 1 L39 10 L58 10 C63 10 63 14 58 14 L39 14 L47 23 L40 23 L22 16 L2 12Z" fill="#fff0df" />
+        </svg>
       </div>
+    </motion.div>
+  )
+}
 
-      {/* corner details — fade out as the zoom begins */}
-      <motion.div style={{ opacity: chromeOpacity }}>
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4, duration: 1 }}
-          className="pointer-events-none absolute inset-x-6 top-5 flex items-start justify-between text-xs text-white/40 md:inset-x-10 md:top-7"
-        >
-          <span>portfolio · {new Date().getFullYear()}</span>
-          <span className="text-right">
-            {profile.location}
-            <span className="ml-3 tabular-nums text-white/55">
-              <Clock />
-            </span>
-          </span>
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6, duration: 1 }}
-          className="pointer-events-none absolute inset-x-6 bottom-5 flex items-end justify-between text-xs text-white/35 md:inset-x-10 md:bottom-7"
-        >
-          <span>made with too much chai</span>
-          <span>scroll to explore ↓</span>
-        </motion.div>
-      </motion.div>
-
-      {/* left: code window — the three dots actually work */}
-      <motion.div style={{ x: lx, y: ly, opacity: chromeOpacity }} className="absolute left-[4vw] top-1/2 hidden w-[clamp(250px,23vw,350px)] -translate-y-1/2 xl:block">
-        <div className="relative">
-          <motion.div
-            variants={winVariants}
-            initial={false}
-            animate={win === 'gone' ? 'bye' : win}
-            style={{ pointerEvents: away ? 'none' : 'auto' }}
-          >
-            <motion.div animate={nope ? { x: [0, -9, 9, -6, 6, -3, 3, 0] } : { x: 0 }} transition={{ duration: 0.5 }}>
-              <motion.div
-                initial={{ opacity: 0, x: -40 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.5, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-                className="glass overflow-hidden rounded-2xl text-left"
-              >
-                <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5">
-                  <button type="button" onClick={closeTry} aria-label="Close" data-cursor="Close" className="group flex h-3 w-3 items-center justify-center rounded-full bg-rose/70 transition hover:bg-rose">
-                    <span className="text-[9px] font-bold leading-none text-ink opacity-0 transition group-hover:opacity-80">×</span>
-                  </button>
-                  <button type="button" onClick={minimise} aria-label="Minimise" data-cursor="Minimise" className="group flex h-3 w-3 items-center justify-center rounded-full bg-peach/70 transition hover:bg-peach">
-                    <span className="text-[10px] font-bold leading-none text-ink opacity-0 transition group-hover:opacity-80">–</span>
-                  </button>
-                  <button type="button" onClick={toggleMax} aria-label="Maximise" data-cursor="Grow" className="group flex h-3 w-3 items-center justify-center rounded-full bg-mint/70 transition hover:bg-mint">
-                    <span className="text-[10px] font-bold leading-none text-ink opacity-0 transition group-hover:opacity-80">+</span>
-                  </button>
-                  <span className={`ml-3 text-[11px] transition-colors ${nope ? 'text-rose' : 'text-white/40'}`}>{nope ? 'nice try :)' : 'about.js'}</span>
-                </div>
-                <div className="px-4 py-4 font-mono text-[12px] leading-[1.9]">
-                  {codeLines.map((line, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 1 + i * 0.28, duration: 0.5 }}
-                      className="whitespace-pre"
-                    >
-                      {line.map(([txt, k], j) => (
-                        <span key={j} className={tone[k]}>
-                          {txt}
-                        </span>
-                      ))}
-                    </motion.div>
-                  ))}
-                  <motion.span
-                    animate={{ opacity: [1, 0, 1] }}
-                    transition={{ duration: 1, repeat: Infinity }}
-                    className="mt-1 inline-block h-3.5 w-[7px] translate-y-0.5 bg-peach/80"
-                  />
-                </div>
-              </motion.div>
-            </motion.div>
-          </motion.div>
-
-          <AnimatePresence>{win === 'bye' && <Planet key="planet" />}</AnimatePresence>
-        </div>
-
-        {win === 'gone' ? (
-          <motion.button
-            type="button"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            onClick={() => setWin('open')}
-            data-cursor="Bring back"
-            className="mt-4 pl-1 text-left text-xs text-white/45 transition hover:text-peach"
-          >
-            // about.js flew off · bring it back ↺
-          </motion.button>
-        ) : (
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 3.2, duration: 1 }}
-            className="mt-4 pl-1 text-left text-xs text-white/35"
-          >
-            // yes, I write my bio in code too
-          </motion.p>
-        )}
-      </motion.div>
-
-      {/* right: voice tour + floating stack */}
-      <motion.div style={{ x: rx, y: ry, opacity: chromeOpacity }} className="absolute right-[4vw] top-1/2 z-20 hidden w-[clamp(250px,23vw,350px)] -translate-y-1/2 xl:block">
-        <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.7, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-          className="glass rounded-2xl p-5 text-left"
-        >
-          <div className="flex items-end justify-between">
-            <div>
-              <div className="text-sm text-white/85">voice tour</div>
-              <div className="mt-0.5 text-xs text-white/40">7 chapters · plays as you scroll</div>
-            </div>
-            <div className="flex h-8 items-end gap-[3px]">
-              {Array.from({ length: 9 }).map((_, i) => (
-                <motion.span
-                  key={i}
-                  animate={{ height: ['25%', `${45 + ((i * 37) % 55)}%`, '25%'] }}
-                  transition={{ duration: 0.9 + (i % 4) * 0.25, repeat: Infinity, ease: 'easeInOut', delay: i * 0.08 }}
-                  className="w-[3px] rounded-full bg-gradient-to-t from-peach to-lilac"
-                />
-              ))}
-            </div>
-          </div>
-          <ChapterPills ready={ready} onPick={(c) => enter(true, c)} />
-        </motion.div>
-
-        {/* skills playground: drag a skill anywhere on the screen and it stays there (a refresh puts them all back) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mt-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] pb-4"
-        >
-          <div className="flex items-center justify-between px-4 pb-1 pt-3 text-[11px] text-white/35">
-            <span>// skills</span>
-            <span>drag one anywhere · refresh resets</span>
-          </div>
-          <div className="flex flex-wrap gap-x-2 gap-y-2.5 px-4 pt-2">
-            {skillChips.map(([t, c], i) => (
-              <SkillChip key={t} label={t} color={c} i={i} bounds={rootRef} />
-            ))}
-          </div>
-        </motion.div>
-      </motion.div>
-
-      {/* portrait with orbit rings */}
-      <div className="relative">
-        <motion.div style={{ x: rx, y: ry }} className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-          <div className="relative h-[min(62dvh,600px)] w-[min(62dvh,600px)]">
-            <div className="absolute inset-0 rounded-full border border-white/[0.07]" />
-            <div className="absolute inset-[12%] rounded-full border border-white/[0.09]" />
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-[6%] rounded-full border border-dashed border-lilac/25"
-            >
-              <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-peach shadow-[0_0_14px_3px_rgba(255,184,140,0.7)]" />
-            </motion.div>
-            <motion.div
-              animate={{ rotate: -360 }}
-              transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-[18%] rounded-full border border-dashed border-rose/20"
-            >
-              <span className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-mint shadow-[0_0_12px_3px_rgba(142,240,208,0.6)]" />
-            </motion.div>
-          </div>
-        </motion.div>
-        <div className="relative z-30 aspect-[4/5] h-[min(52dvh,500px)]">
-          <DotPortrait src="/me.jpg" onProgress={onProgress} onReady={onReady} explode={going} />
-        </div>
-      </div>
-
-      <motion.div style={{ opacity: chromeOpacity }} className="relative mt-6 flex flex-col items-center">
-        <h1 className="font-display text-2xl font-medium text-white/90 md:text-3xl">Vanshika Bhojani</h1>
-        <p className="mt-1 font-mono text-xs text-white/40">{ready ? 'ready' : `assembling… ${pct}%`}</p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={ready ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-6 flex flex-col items-center gap-4"
-        >
-          <p className="max-w-sm text-sm text-white/55">
-            This tour has my voice. It plays as you scroll, and you can mute it any time from the top-right.
-          </p>
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-4">
-            <Magnetic>
-              <span className="relative inline-block">
-                {/* pulsing rings so the eye lands here */}
-                <motion.span
-                  aria-hidden
-                  animate={{ scale: [1, 1.35], opacity: [0.55, 0] }}
-                  transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
-                  className="pointer-events-none absolute inset-0 rounded-full border-2 border-peach"
-                />
-                <motion.span
-                  aria-hidden
-                  animate={{ scale: [1, 1.7], opacity: [0.35, 0] }}
-                  transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut', delay: 0.6 }}
-                  className="pointer-events-none absolute inset-0 rounded-full border border-rose"
-                />
-                <motion.button
-                  onClick={() => enter(true)}
-                  disabled={!ready}
-                  data-cursor="Enter"
-                  whileHover={{ scale: 1.06 }}
-                  whileTap={{ scale: 0.96 }}
-                  animate={{
-                    boxShadow: [
-                      '0 0 24px 0 rgba(255,184,140,0.45), 0 10px 40px -8px rgba(255,143,177,0.5)',
-                      '0 0 48px 6px rgba(255,184,140,0.75), 0 10px 60px -6px rgba(255,143,177,0.8)',
-                      '0 0 24px 0 rgba(255,184,140,0.45), 0 10px 40px -8px rgba(255,143,177,0.5)',
-                    ],
-                  }}
-                  transition={{ boxShadow: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' } }}
-                  className="btn-sweep relative flex items-center gap-3 rounded-full bg-gradient-to-r from-peach via-[#ff9d9d] to-rose px-10 py-4 text-base text-ink"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M11 5 6 9H2v6h4l5 4V5Z" />
-                    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-                    <path d="M18.5 5.5a9 9 0 0 1 0 13" />
-                  </svg>
-                  Enter with voice
-                  <motion.span animate={{ x: [0, 5, 0] }} transition={{ duration: 1.2, repeat: Infinity }}>
-                    →
-                  </motion.span>
-                </motion.button>
-              </span>
-            </Magnetic>
-            <Magnetic>
-              <button
-                onClick={() => enter(false)}
-                disabled={!ready}
-                data-cursor="Enter"
-                className="btn-sweep rounded-full border border-white/50 bg-black/50 px-9 py-4 text-base text-white transition hover:border-white"
-              >
-                Enter silently
-              </button>
-            </Magnetic>
-          </div>
-          <motion.p
-            animate={{ opacity: [0.35, 0.8, 0.35] }}
-            transition={{ duration: 2.2, repeat: Infinity }}
-            className="text-xs text-white/60"
-          >
-            click to enter · or just scroll down
-          </motion.p>
-        </motion.div>
+/** A small glass sticker that bobs about on its own. */
+function Sticker({ children, className, delay = 1, tilt = 0 }) {
+  return (
+    <motion.div initial={{ opacity: 0, scale: 0.6, rotate: tilt * 2 }} animate={{ opacity: 1, scale: 1, rotate: tilt }} transition={{ delay, type: 'spring', stiffness: 160, damping: 13 }} className={`absolute ${className}`}>
+      <motion.div
+        animate={{ y: [0, -9, 0] }}
+        transition={{ duration: 4 + (delay % 2), repeat: Infinity, ease: 'easeInOut', delay }}
+        className="glass flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-[12px] text-white/85 shadow-[0_10px_30px_-12px_rgba(198,169,255,0.5)] backdrop-blur"
+      >
+        {children}
       </motion.div>
     </motion.div>
   )
 }
 
-/** One skill. It floats until you pick it up; wherever you drop it, it stays. */
-function SkillChip({ label, color, i, bounds }) {
-  const [moved, setMoved] = useState(false)
-  const [lifted, setLifted] = useState(false)
-  const bob = 4 + (i % 5) * 0.7
+/** One tiny star that twinkles beside her head. */
+function Sparkle() {
   return (
     <motion.span
-      initial={{ opacity: 0, scale: 0.6 }}
-      animate={{ opacity: 1, scale: 1, y: moved ? 0 : [0, -5, 0] }}
-      transition={{
-        opacity: { delay: 1.5 + i * 0.05, duration: 0.5 },
-        scale: { delay: 1.5 + i * 0.05, duration: 0.5 },
-        y: moved ? { duration: 0.3 } : { duration: bob, repeat: Infinity, ease: 'easeInOut', delay: (i % 7) * 0.3 },
-      }}
-      style={{ position: 'relative', zIndex: lifted ? 50 : moved ? 10 : 1 }}
-      className="inline-block"
+      aria-hidden
+      animate={{ scale: [0.6, 1.2, 0.6], rotate: [0, 90, 180], opacity: [0.3, 1, 0.3] }}
+      transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+      className="pointer-events-none absolute left-[41%] top-[19%] z-[5] hidden text-2xl text-[#fff0df] lg:block"
+      style={{ textShadow: '0 0 14px rgba(255,185,213,.9)' }}
     >
-      <motion.span
-        drag
-        dragConstraints={bounds}
-        dragElastic={0.08}
-        dragMomentum={false}
-        onDragStart={() => {
-          setMoved(true)
-          setLifted(true)
-        }}
-        onDragEnd={() => setLifted(false)}
-        whileHover={{ scale: 1.1 }}
-        whileDrag={{ scale: 1.18 }}
-        data-cursor="Drag"
-        className={`glass flex touch-none select-none items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] transition-colors ${
-          moved ? 'border-white/30 text-white' : 'text-white/75 hover:text-white'
-        }`}
-        style={lifted ? { boxShadow: `0 12px 30px -8px ${color}88` } : undefined}
-      >
-        <span className="h-1.5 w-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 8px 1px ${color}` }} />
-        {label}
-      </motion.span>
+      ✦
     </motion.span>
+  )
+}
+
+function EnterButtons({ ready, enter, small }) {
+  const pad = small ? 'px-6 py-3 text-sm' : 'px-6 py-3 text-[13px]'
+  return (
+    <>
+      <Magnetic>
+        <span className="relative inline-block">
+          <motion.span
+            aria-hidden
+            animate={{ scale: [1, 1.4], opacity: [0.5, 0] }}
+            transition={{ duration: 1.9, repeat: Infinity, ease: 'easeOut' }}
+            className="pointer-events-none absolute inset-0 rounded-full border-2 border-peach"
+          />
+          <button
+            onClick={() => enter(true)}
+            disabled={!ready}
+            data-cursor="Enter"
+            className={`btn-sweep relative flex items-center gap-2.5 rounded-full bg-gradient-to-r from-peach via-[#ff9d9d] to-rose font-bold tracking-wide text-ink shadow-[0_10px_40px_-8px_rgba(255,143,177,0.6)] transition disabled:opacity-60 ${pad}`}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            </svg>
+            ENTER WITH VOICE
+            <motion.span animate={{ x: [0, 4, 0] }} transition={{ duration: 1.2, repeat: Infinity }}>
+              →
+            </motion.span>
+          </button>
+        </span>
+      </Magnetic>
+      <Magnetic>
+        <button
+          onClick={() => enter(false)}
+          disabled={!ready}
+          data-cursor="Enter"
+          className={`btn-sweep rounded-full border border-white/40 bg-black/40 font-bold tracking-wide text-white backdrop-blur transition hover:border-white disabled:opacity-60 ${pad}`}
+        >
+          SILENTLY
+        </button>
+      </Magnetic>
+    </>
+  )
+}
+
+/** A few pastel specks drifting upward. Pure CSS, transform/opacity only. */
+function Dust() {
+  const bits = Array.from({ length: 16 }, (_, i) => ({
+    l: (i * 53 + 7) % 100,
+    d: 9 + ((i * 7) % 9),
+    s: ((i * 3) % 7) * -1.7,
+    z: 2 + (i % 3),
+    c: ['#ffd0ad', '#ffb9d5', '#c6a9ff', '#9cebd9'][i % 4],
+  }))
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[2] overflow-hidden" aria-hidden>
+      {bits.map((b, i) => (
+        <span
+          key={i}
+          className="gate-dust"
+          style={{ left: `${b.l}%`, width: b.z, height: b.z, background: b.c, boxShadow: `0 0 ${b.z * 3}px ${b.c}`, animationDuration: `${b.d}s`, animationDelay: `${b.s}s` }}
+        />
+      ))}
+    </div>
   )
 }
 
 /** The 7 chapters. Hover for a one-liner, click to enter with voice at that chapter. */
 function ChapterPills({ ready, onPick }) {
   const [hot, setHot] = useState(null)
-  const note = hot ? chapters.find(([c]) => c === hot)[1] : 'tap a chapter to jump straight in'
+  const note = hot ? chapters.find(([c]) => c === hot)[1] : 'jump straight to a chapter · or just scroll down'
   return (
     <>
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {chapters.map(([c], i) => (
-          <motion.button
+      <div className="flex flex-wrap gap-1.5">
+        {chapters.map(([c]) => (
+          <button
             key={c}
             type="button"
             disabled={!ready}
@@ -554,20 +476,15 @@ function ChapterPills({ ready, onPick }) {
             onFocus={() => setHot(c)}
             onBlur={() => setHot(null)}
             data-cursor="Jump"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.4 + i * 0.1 }}
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.95 }}
-            className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors disabled:cursor-wait ${
-              hot === c ? 'border-peach/70 bg-peach/15 text-peach' : 'border-white/12 text-white/55'
+            className={`rounded-full border px-2.5 py-1 text-[11px] transition-all duration-300 hover:-translate-y-0.5 disabled:cursor-wait ${
+              hot === c ? 'border-peach/70 bg-peach/15 text-peach' : 'border-white/15 text-white/60'
             }`}
           >
             {c}
-          </motion.button>
+          </button>
         ))}
       </div>
-      <div className="mt-3 h-4 text-[11px] text-white/40">
+      <div className="h-4 text-[11px] text-white/45">
         <span className="text-peach/80">→</span> {note}
       </div>
     </>

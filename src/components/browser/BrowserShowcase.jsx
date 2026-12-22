@@ -14,7 +14,7 @@ const LINES = [
   'Works on my machine. Now on yours too.',
   'Zero ads. Six tabs. Infinite curiosity.',
   'Incognito mode is for people with fewer side projects.',
-  'This browser runs on chai and merge conflicts.',
+  'This browser runs on bugs and merge conflicts.',
   '404: free time not found. Projects found, though.',
   'Loading personality… 100%.',
   'Have you tried turning it off and on again? (Refresh. Every tab comes back.)',

@@ -11,11 +11,20 @@ const glow = (a, b) =>
 const SETS = [
   // Lavender + peach for the opening, then blush, mint, and buttercream in a
   // slow scroll-linked sequence. Muted enough to sit behind the dark content.
-  glow('#c6a9ff', '#ffd0ad'),
+  `radial-gradient(50vmax 40vmax at 50% 30%, #ffb9d51c, transparent 70%), ${glow('#c6a9ff', '#ffd0ad')}`,
   glow('#ffb9d5', '#c6a9ff'),
   glow('#9cebd9', '#b7c8ff'),
   glow('#ffd0ad', '#c6a9ff'),
 ]
+
+const STARS = Array.from({ length: 22 }, (_, i) => ({
+  x: (i * 37 + 11) % 100,
+  y: (i * 61 + 5) % 100,
+  s: 1 + (i % 3),
+  d: 3 + (i % 5),
+  t: -((i * 13) % 7),
+  c: ['#ffd0ad', '#ffb9d5', '#c6a9ff', '#9cebd9', '#fff0df'][i % 5],
+}))
 
 export default function Backdrop() {
   const { scrollYProgress } = useScroll()
@@ -54,6 +63,14 @@ export default function Backdrop() {
         }}
         className="pointer-events-none absolute left-0 top-0 hidden h-[700px] w-[700px] md:block"
       />
+      {STARS.map((st, i) => (
+        <span
+          key={i}
+          aria-hidden
+          className="bd-star"
+          style={{ left: `${st.x}%`, top: `${st.y}%`, width: st.s * 2, height: st.s * 2, background: st.c, boxShadow: `0 0 ${st.s * 5}px ${st.c}`, animationDuration: `${st.d}s`, animationDelay: `${st.t}s` }}
+        />
+      ))}
       {/* vignette keeps the edges dark */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_35%,rgba(0,0,0,0.65)_100%)]" />
     </div>

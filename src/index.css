@@ -243,3 +243,99 @@ html.lenis body {
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ── first page: avatar hero ───────────────────── */
+.gate-avatar {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.av-stage {
+  position: relative;
+  margin-top: 5vh;
+  height: 118vh;
+  aspect-ratio: 3 / 4;
+  flex: none;
+  /* fade the bottom (this also hides the little watermark sparkle in the pictures) and soften the sides */
+  -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 91%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 76%, transparent 91%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+}
+.av-figure { position: absolute; inset: 0; will-change: transform; }
+.av-figure img,
+.av-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* only the head swaps; the body below it stays put */
+.av-wrap {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 57%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 57%, transparent 100%);
+}
+.av-figure > img {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 48%, #000 57%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, transparent 48%, #000 57%, #000 100%);
+}
+.av-wrap img { visibility: hidden; }
+.av-wrap img.on { visibility: visible; }
+
+.gate-glow {
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(60% 55% at 50% 38%, rgba(246, 184, 200, 0.22), transparent 70%),
+    radial-gradient(40% 40% at 18% 88%, rgba(207, 227, 255, 0.1), transparent 70%),
+    radial-gradient(35% 35% at 88% 12%, rgba(156, 235, 217, 0.08), transparent 70%);
+}
+
+.gate-h1 {
+  font-size: clamp(1.9rem, 4.2vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.gate-link { transition: opacity 0.25s; }
+.gate-link:hover { opacity: 0.55; }
+
+.gate-dust {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: gate-rise linear infinite;
+}
+@keyframes gate-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.8; }
+  100% { transform: translate3d(24px, -105vh, 0); opacity: 0; }
+}
+
+@media (max-width: 760px) {
+  .av-stage { height: 80vh; margin-top: 11vh; }
+}
+
+/* ── ambient twinkle ───────────────────────────── */
+.bd-star {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: bd-twinkle ease-in-out infinite;
+}
+@keyframes bd-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 0.55; transform: scale(1.1); }
+}
+
+/* tiny notes drifting off the voice disc */
+@keyframes note-float {
+  0% { opacity: 0; transform: translate(0, 6px) rotate(0deg); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(9px, -18px) rotate(14deg); }
+}

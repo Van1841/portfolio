@@ -6,7 +6,7 @@ export default function Footer() {
   return (
     <footer id="site-footer" className="relative border-t border-white/10 px-5 py-8 md:px-10">
       <p className="text-center text-sm text-white/45">
-        Made with too much chai, a few hundred console.log()s and zero regrets.
+        Made with a rubber duck, a few hundred console.log()s and zero regrets.
       </p>
       <div className="mt-4 flex flex-col items-center justify-between gap-3 text-xs text-white/35 md:flex-row">
         <span>© {new Date().getFullYear()} Vanshika Bhojani</span>
