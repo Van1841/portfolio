@@ -144,7 +144,9 @@ export default function Gate({ onEnter }) {
     return () => window.removeEventListener('pointermove', move)
   }, [mx, my])
 
-  const fade = { opacity: going ? 0 : 1 }
+  // nothing but the loader shows until she's ready, so no half-drawn text flashes while the poses decode
+  const show = ready && !going
+  const fade = { opacity: show ? 1 : 0, transition: 'opacity .6s' }
 
   return (
     <motion.div
@@ -220,13 +222,13 @@ export default function Gate({ onEnter }) {
         </motion.button>
       </div>
 
-      <Sparkle />
+      {ready && <Sparkle />}
       {flight > 0 && !going && <Plane key={flight} dir={flight % 2 ? 1 : -1} top={flight % 2 ? '11vh' : '17vh'} />}
 
       {/* top bar */}
       <motion.header
         initial={{ opacity: 0, y: -14 }}
-        animate={{ opacity: going ? 0 : 1, y: 0 }}
+        animate={{ opacity: show ? 1 : 0, y: 0 }}
         transition={{ delay: 0.3, duration: 0.8 }}
         className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-5 text-[11px] font-bold tracking-[0.08em] md:px-12 md:py-6"
       >
@@ -267,7 +269,7 @@ export default function Gate({ onEnter }) {
       <div className="absolute bottom-[13vh] left-5 z-10 md:bottom-[7vh] md:left-12">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: going ? 0 : 1, y: 0 }}
+          animate={{ opacity: show ? 1 : 0, y: 0 }}
           transition={{ delay: 0.5, duration: 0.8 }}
           className="mb-5 flex items-center gap-3 text-sm text-white/75"
         >
@@ -282,9 +284,9 @@ export default function Gate({ onEnter }) {
           ].map(([line, last], i) => (
             <span key={line} className="-ml-[0.14em] block overflow-hidden pb-[0.24em] pl-[0.14em] pr-[0.1em]">
               <motion.span
-                initial={{ y: '115%', rotate: 4 }}
-                animate={{ y: going ? '-115%' : 0, rotate: 0 }}
-                transition={{ delay: going ? i * 0.05 : 0.45 + i * 0.14, duration: 1.05, ease }}
+                initial={{ y: '140%', rotate: 4 }}
+                animate={{ y: going ? '-140%' : ready ? 0 : '140%', rotate: 0 }}
+                transition={{ delay: going ? i * 0.05 : 0.25 + i * 0.14, duration: 1.05, ease }}
                 className={`block whitespace-nowrap ${last ? 'grad-text' : ''}`}
               >
                 {line}
@@ -297,7 +299,7 @@ export default function Gate({ onEnter }) {
       {/* intro + buttons, bottom-right */}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: going ? 0 : 1, y: 0 }}
+        animate={{ opacity: show ? 1 : 0, y: 0 }}
         transition={{ delay: 0.9, duration: 0.9, ease }}
         className="absolute bottom-[8.5vh] right-5 z-20 hidden w-[min(310px,30vw)] text-[13.5px] leading-relaxed text-[#cfc9d3] md:bottom-[7vh] md:right-12 md:block"
       >
@@ -316,7 +318,7 @@ export default function Gate({ onEnter }) {
       {/* phones: buttons sit under the headline */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: going ? 0 : 1 }}
+        animate={{ opacity: show ? 1 : 0 }}
         transition={{ delay: 1, duration: 0.8 }}
         className="absolute inset-x-5 bottom-4 z-20 flex flex-wrap items-center gap-3 md:hidden"
       >
