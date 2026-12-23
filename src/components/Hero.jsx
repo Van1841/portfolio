@@ -34,7 +34,7 @@ export default function Hero({ ready }) {
     <section
       id="hero"
       ref={ref}
-      className="relative mx-auto flex min-h-[94vh] max-w-[1440px] flex-col items-center justify-center gap-10 px-5 pb-14 pt-24 md:flex-row md:justify-between md:gap-4 md:px-10 lg:gap-6"
+      className="relative mx-auto flex min-h-[94vh] overflow-x-clip max-w-[1440px] flex-col items-center justify-center gap-10 px-5 pb-14 pt-24 md:flex-row md:justify-between md:gap-4 md:px-10 lg:gap-6"
     >
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-65" />
 

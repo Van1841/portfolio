@@ -71,7 +71,6 @@
 }
 
 html {
-  overflow-x: clip;
   background: var(--bg);
   transition: background-color 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -82,7 +81,7 @@ body {
   font-weight: 400;
   color: var(--fg);
   background: transparent;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }

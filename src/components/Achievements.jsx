@@ -16,7 +16,7 @@ export default function Achievements() {
   const lineScale = useTransform(scrollYProgress, [0, 1], [0, 1])
 
   return (
-    <section id="achievements" ref={ref} className="relative mx-auto max-w-[1440px] px-5 py-16 md:px-10 md:py-24">
+    <section id="achievements" ref={ref} className="relative mx-auto max-w-[1440px] overflow-x-clip px-5 py-16 md:px-10 md:py-24">
       <Chapter id="achievements" num="05" title="Wins" />
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <h2 className="font-display text-[clamp(2.2rem,5vw,4.3rem)] font-medium leading-[1.04] tracking-tight text-[var(--fg)]">
@@ -99,7 +99,7 @@ export default function Achievements() {
       </div>
 
       {/* Cute perforated certification ticket stubs */}
-      <div className="mt-12 grid gap-4 sm:grid-cols-2">
+      <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         {certifications.map((c, idx) => (
           <motion.div
             key={c.title}
@@ -107,7 +107,7 @@ export default function Achievements() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: idx * 0.08, duration: 0.6 }}
-            className="glass flex items-center justify-between gap-4 rounded-2xl px-6 py-4"
+            className="glass flex min-w-0 items-center justify-between gap-4 rounded-2xl px-5 py-4 sm:px-6"
           >
             <div className="min-w-0">
               <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--accent-sage)]">

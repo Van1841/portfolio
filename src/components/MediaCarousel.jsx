@@ -292,7 +292,7 @@ function FairyArchGallery({ items, autoplay = true, fallback = null, className =
           <path d="M 4 5 Q 210 28 416 5" fill="none" stroke="var(--line-strong)" strokeWidth="1.25" />
         </svg>
 
-        <div className="relative flex items-start justify-center gap-2.5 pt-2 sm:gap-3">
+        <div className="relative flex items-start justify-center gap-1.5 pt-2 sm:gap-3">
           {list.map(({ m, k }, idx) => {
             const isAct = idx === cur
             const norm = n > 1 ? (idx / (n - 1)) * 2 - 1 : 0 // -1 .. 1
@@ -331,7 +331,7 @@ function FairyArchGallery({ items, autoplay = true, fallback = null, className =
                 />
                 {/* Mini hanging Polaroid print */}
                 <span
-                  className={`block w-13 overflow-hidden rounded-[5px] bg-[#fffcf8] p-0.5 pb-2 shadow-md ring-1 transition-all sm:w-14 lg:w-[66px] ${
+                  className={`block w-10 overflow-hidden rounded-[5px] bg-[#fffcf8] p-0.5 pb-2 shadow-md ring-1 transition-all sm:w-14 lg:w-[66px] ${
                     isAct
                       ? 'ring-[var(--accent-warm)] shadow-[0_12px_24px_-8px_rgba(232,126,90,0.68)]'
                       : 'ring-black/10 opacity-78 group-hover:opacity-100'

@@ -23,6 +23,7 @@ const STOP_P = [0.27, 0.43, 0.59]
 export default function TrainExperience() {
   const sectionRef = useVoiceSection('experience')
   const wrapRef = useRef(null)
+  const stickyRef = useRef(null)
   const { isDark } = useTheme()
 
   const [scrollP, setScrollP] = useState(0)
@@ -38,7 +39,8 @@ export default function TrainExperience() {
       rafId = 0
       const el = wrapRef.current
       if (!el) return
-      const vh = window.innerHeight || 1
+      // measure the pinned box itself (not window.innerHeight): on phones the two differ while the URL bar moves
+      const vh = stickyRef.current?.offsetHeight || window.innerHeight || 1
       const stickySpan = Math.max(1, el.offsetHeight - vh)
       const rect = el.getBoundingClientRect()
       const scrolledIntoEl = -rect.top
@@ -90,7 +92,7 @@ export default function TrainExperience() {
   const jumpToStop = (stopProgress) => {
     const el = wrapRef.current
     if (!el) return
-    const vh = window.innerHeight || 1
+    const vh = stickyRef.current?.offsetHeight || window.innerHeight || 1
     const stickySpan = Math.max(1, el.offsetHeight - vh)
     const top = el.getBoundingClientRect().top + window.scrollY + stickySpan * stopProgress
     if (window.__lenis) window.__lenis.scrollTo(top, { duration: 1.25 })
@@ -116,7 +118,7 @@ export default function TrainExperience() {
       }}
       className="relative h-[340vh]"
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
+      <div ref={stickyRef} className="sticky top-0 h-[100svh] w-full overflow-hidden">
         {/* Full-bleed 3D realistic express locomotive & carriages */}
         <div
           className="absolute inset-0 z-0"

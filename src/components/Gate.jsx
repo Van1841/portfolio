@@ -107,6 +107,9 @@ export default function Gate({ onEnter }) {
         nudge(1)
       }
     }
+    // on phones nothing happens on swipe: she only comes in when the user taps one of the buttons
+    const phone = window.matchMedia?.('(max-width: 767px), (pointer: coarse) and (max-width: 900px)').matches
+    if (phone) return
     window.addEventListener('wheel', wheel, { passive: true })
     window.addEventListener('touchstart', ts, { passive: true })
     window.addEventListener('touchmove', tm, { passive: true })
