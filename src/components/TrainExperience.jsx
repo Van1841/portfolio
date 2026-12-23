@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { experience } from '../data'
 import { useTheme } from '../lib/ThemeContext'
 import { useVoiceSection } from '../lib/VoiceContext'
+import { lockScroll } from '../lib/scrollLock'
 import Chapter from './Chapter'
 import HoverText from './HoverText'
 import { SmokeVeil } from './SmokeVeil'
@@ -17,6 +19,84 @@ function smoothstep(edge0, edge1, x) {
   return t * t * (3 - 2 * t)
 }
 
+/** Big centred pop-up for one compartment (opened by tapping the boarding pass under the train). */
+function RoleModal({ role, index, total, isDark, onClose }) {
+  useEffect(() => {
+    const unlock = lockScroll()
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      unlock()
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [onClose])
+
+  return createPortal(
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      onClick={onClose}
+      className="fixed inset-0 z-[150] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label={role.role}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 28, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 16, scale: 0.97 }}
+        transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: isDark ? 'rgba(22, 16, 38, 0.98)' : 'rgba(255, 251, 248, 0.98)',
+          borderColor: isDark ? 'rgba(246, 232, 255, 0.16)' : 'rgba(68, 34, 58, 0.14)',
+        }}
+        className="relative max-h-[86dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border p-6 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.7)] md:p-9"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line-strong)] text-[var(--fg-muted)] transition hover:border-[var(--accent-warm)] hover:text-[var(--accent-warm)]"
+        >
+          ✕
+        </button>
+
+        <div className="pr-11 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--accent-warm)]">
+          Car {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')} · {role.date}
+        </div>
+        <h3 className="mt-3 pr-10 font-display text-2xl font-medium leading-tight text-[var(--fg)] md:text-4xl">{role.role}</h3>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--fg-muted)]">
+          {role.url ? (
+            <a href={role.url} target="_blank" rel="noreferrer" className="font-mono text-[13px] font-medium text-[var(--accent-warm)] underline-offset-4 hover:underline">
+              {role.company} ↗
+            </a>
+          ) : (
+            <span className="font-mono text-[13px]">{role.company}</span>
+          )}
+          <span aria-hidden="true" className="opacity-40">·</span>
+          <span>{role.place}</span>
+          {role.current && <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent-sage)]">· Current</span>}
+        </div>
+
+        <div className="my-6 h-px bg-[var(--line)]" />
+
+        <ul className="space-y-3.5 text-[15px] leading-relaxed text-[var(--fg-muted)] md:text-base">
+          {role.points.map((pt, i) => (
+            <li key={i} className="flex gap-3">
+              <span aria-hidden="true" className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-warm)]" />
+              <span>{pt}</span>
+            </li>
+          ))}
+        </ul>
+      </motion.div>
+    </motion.div>,
+    document.body,
+  )
+}
+
 // Target scroll progress where each compartment sits cleanly centered in the camera view
 const STOP_P = [0.27, 0.43, 0.59]
 
@@ -29,6 +109,7 @@ export default function TrainExperience() {
   const [scrollP, setScrollP] = useState(0)
   const [clearP, setClearP] = useState(0)
   const [activeStop, setActiveStop] = useState(-1)
+  const [openRole, setOpenRole] = useState(null)
   const [chimneyOrigin, setChimneyOrigin] = useState({ x: 0.52, y: 0.44 })
   const tagRefs = useRef([])
   const scrollPRef = useRef(0)
@@ -54,7 +135,7 @@ export default function TrainExperience() {
       else if (p < 0.69) setActiveStop(2)
       else setActiveStop(3)
 
-      const REVEAL_PX = vh * 0.92
+      const REVEAL_PX = vh * 0.55
       const pastPin = Math.max(0, scrolledIntoEl - stickySpan)
       setClearP(clamp(pastPin / REVEAL_PX, 0, 1))
     }
@@ -108,6 +189,7 @@ export default function TrainExperience() {
 
   const currentRole = activeStop >= 0 && activeStop < experience.length ? experience[activeStop] : null
   const displayIdx = currentRole ? activeStop : 0
+  const isCar = activeStop >= 0 && activeStop < experience.length
 
   return (
     <section
@@ -222,7 +304,9 @@ export default function TrainExperience() {
                   background: isDark ? 'rgba(22, 16, 38, 0.92)' : 'rgba(255, 251, 248, 0.95)',
                   borderColor: isDark ? 'rgba(246, 232, 255, 0.14)' : 'rgba(68, 34, 58, 0.12)',
                 }}
-                className="relative overflow-hidden rounded-2xl border shadow-[0_18px_50px_-24px_rgba(24,10,36,0.45)]"
+                onClick={isCar ? () => setOpenRole(displayIdx) : undefined}
+                data-cursor={isCar ? 'Open' : undefined}
+                className={`relative overflow-hidden rounded-2xl border shadow-[0_18px_50px_-24px_rgba(24,10,36,0.45)] ${isCar ? 'cursor-pointer transition-transform hover:-translate-y-0.5' : ''}`}
               >
                 {activeStop === -1 ? (
                   <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 md:px-6">
@@ -270,6 +354,7 @@ export default function TrainExperience() {
                       <span className="font-mono text-[11px] tabular-nums text-[var(--fg-subtle)]">
                         {experience[displayIdx].date}
                       </span>
+                      <span className="ml-auto font-mono text-[10px] tracking-wide text-[var(--fg-subtle)] md:ml-0 md:mt-2">tap to expand ⤢</span>
                     </div>
 
                     {/* Main role info — full untruncated description */}
@@ -301,6 +386,7 @@ export default function TrainExperience() {
                           href={experience[displayIdx].url}
                           target="_blank"
                           rel="noreferrer"
+                          onClick={(e) => e.stopPropagation()}
                           data-cursor="Visit"
                           className="whitespace-nowrap font-mono text-[11px] font-medium text-[var(--accent-warm)] underline-offset-4 hover:underline"
                         >
@@ -365,6 +451,12 @@ export default function TrainExperience() {
           </div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {openRole !== null && experience[openRole] && (
+          <RoleModal role={experience[openRole]} index={openRole} total={experience.length} isDark={isDark} onClose={() => setOpenRole(null)} />
+        )}
+      </AnimatePresence>
 
       {/* Volumetric smoke cloud wipe bridging straight into Projects */}
       <SmokeVeil coverProgress={coverProgress} clearProgress={clearProgress} chimneyOrigin={chimneyOrigin} isDark={isDark} />

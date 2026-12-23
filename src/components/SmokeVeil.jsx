@@ -96,7 +96,7 @@ export function SmokeVeil({ coverProgress, clearProgress, chimneyOrigin, isDark 
       const oy = origin.y * h
 
       // Smooth solid seam veil so the pin release into Projects is completely invisible
-      const solidVeilAlpha = smoothstep(0.55, 0.95, cover) * (1 - smoothstep(0.05, 0.65, clear)) * 0.88
+      const solidVeilAlpha = smoothstep(0.55, 0.95, cover) * (1 - smoothstep(0.0, 0.4, clear)) * 0.32
       if (solidVeilAlpha > 0.005) {
         ctx.save()
         ctx.globalAlpha = solidVeilAlpha
@@ -106,7 +106,7 @@ export function SmokeVeil({ coverProgress, clearProgress, chimneyOrigin, isDark 
       }
 
       const stamp = dark ? stampDark : stampLight
-      const overallAlpha = smoothstep(0.0, 0.24, cover) * (1 - smoothstep(0.42, 0.99, clear)) * 0.92
+      const overallAlpha = smoothstep(0.0, 0.24, cover) * (1 - smoothstep(0.2, 0.8, clear)) * 0.5
 
       if (overallAlpha > 0.005) {
         for (let i = 0; i < CLOUD_LOBES.length; i++) {
@@ -122,13 +122,13 @@ export function SmokeVeil({ coverProgress, clearProgress, chimneyOrigin, isDark 
 
           const cx = ox + Math.cos(lobe.angle) * spread + lobe.driftX * partShift + swayX
           const cy = oy + Math.sin(lobe.angle) * spread + lobe.driftY * partShift + swayY
-          const radius = lobe.baseRadius * diag * 0.82 * (0.24 + 0.96 * localCover) * (1 + clear * 0.5)
+          const radius = lobe.baseRadius * diag * 0.46 * (0.24 + 0.96 * localCover) * (1 + clear * 0.5)
 
           const lobeFade = localCover * (1 - smoothstep(0.1 + (i % 6) * 0.055, lobe.clearEnd, clear))
           if (lobeFade <= 0.01) continue
 
           ctx.save()
-          ctx.globalAlpha = Math.min(1, lobeFade * 0.65)
+          ctx.globalAlpha = Math.min(1, lobeFade * 0.22)
           ctx.drawImage(stamp, cx - radius, cy - radius, radius * 2, radius * 2)
           ctx.restore()
         }

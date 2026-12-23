@@ -156,6 +156,61 @@ export function createScenicTrack(textures) {
   shadowStrip.position.set(0, 0.25, 0)
   root.add(shadowStrip)
 
+  // ── Departure signal: stands just ahead of the engine, red until the train gets going, then green ──
+  const haloCanvas = document.createElement('canvas')
+  haloCanvas.width = haloCanvas.height = 64
+  const hctx = haloCanvas.getContext('2d')
+  const hgrad = hctx.createRadialGradient(32, 32, 0, 32, 32, 32)
+  hgrad.addColorStop(0, 'rgba(255,255,255,1)')
+  hgrad.addColorStop(0.35, 'rgba(255,255,255,0.35)')
+  hgrad.addColorStop(1, 'rgba(255,255,255,0)')
+  hctx.fillStyle = hgrad
+  hctx.fillRect(0, 0, 64, 64)
+  const haloTex = new THREE.CanvasTexture(haloCanvas)
+
+  const signal = new THREE.Group()
+  signal.position.set(2.1, 0.24, -2.1)
+  const metalMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x2a2634, roughness: 0.55, metalness: 0.7 }))
+  const pole = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.05, 0.07, 3.1, 10)), metalMat)
+  pole.position.y = 1.55
+  pole.castShadow = true
+  signal.add(pole)
+  const head = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.46, 1.08, 0.3)), metalMat)
+  head.position.y = 3.3
+  head.castShadow = true
+  signal.add(head)
+  const hood = trackGeo(new THREE.BoxGeometry(0.4, 0.04, 0.12))
+
+  const makeLamp = (hex, y) => {
+    const mat = trackMat(new THREE.MeshStandardMaterial({ color: 0x1a1620, emissive: hex, emissiveIntensity: 0, roughness: 0.3 }))
+    const lens = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.15, 18, 14)), mat)
+    lens.position.set(0, y, 0.12)
+    signal.add(lens)
+    const visor = new THREE.Mesh(hood, metalMat)
+    visor.position.set(0, y + 0.19, 0.17)
+    signal.add(visor)
+    const haloMat = trackMat(new THREE.SpriteMaterial({ map: haloTex, color: hex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }))
+    const halo = new THREE.Sprite(haloMat)
+    halo.position.set(0, y, 0.2)
+    halo.scale.set(1.25, 1.25, 1)
+    signal.add(halo)
+    return { mat, haloMat }
+  }
+  const redLamp = makeLamp(0xff3b3b, 3.58)
+  const greenLamp = makeLamp(0x35e08a, 3.02)
+  root.add(signal)
+
+  /** go: 0 = red (train waiting), 1 = green (train under way) */
+  const setSignal = (go) => {
+    const g = Math.min(1, Math.max(0, go))
+    const r = 1 - g
+    redLamp.mat.emissiveIntensity = 0.12 + r * 2.4
+    redLamp.haloMat.opacity = r * 0.9
+    greenLamp.mat.emissiveIntensity = 0.12 + g * 2.4
+    greenLamp.haloMat.opacity = g * 0.9
+  }
+  setSignal(0)
+
   const applyTheme = (isDark) => {
     if (isDark) {
       groundMat.color.setHex(0x130e22)
@@ -180,7 +235,9 @@ export function createScenicTrack(textures) {
     root,
     shadowStrip,
     applyTheme,
+    setSignal,
     dispose: () => {
+      haloTex.dispose()
       geometries.forEach((g) => g.dispose())
       materials.forEach((m) => m.dispose())
     },

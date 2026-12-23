@@ -219,6 +219,8 @@ export function TrainCanvas({
       const eruptionFactor = smoothstep(0.68, 0.96, dampedP)
 
       train.updateMotion(trainX, elapsed, isMoving && !reducedMotion)
+      // departure signal: red while the train waits at the platform, green as soon as it starts rolling
+      track.setSignal(smoothstep(0.012, 0.05, dampedP))
       track.shadowStrip.position.x = trainX - 10.0
 
       // Slight responsive framing for narrow screens
