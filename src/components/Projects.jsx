@@ -66,6 +66,7 @@ function MockFrame({ project, index = 0 }) {
             <img
               src={project.image}
               alt={`${project.title} screenshot`}
+              referrerPolicy="no-referrer"
               onError={() => setOk(false)}
               className="absolute inset-0 z-10 h-full w-full object-cover"
             />
@@ -116,18 +117,18 @@ function Panel({ project, index, total, onOpen, stacked = false }) {
         </div>
 
         <div>
-          <div className="font-mono text-[11px] tracking-wide text-white/50">
+          <div className="font-mono text-[11px] tracking-wide text-[var(--fg-subtle)]">
             <span style={{ color: project.accent }}>
               {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
             </span>{' '}
             · {project.date}
           </div>
-          <h3 className="mt-3 font-display text-[clamp(2.1rem,4.2vw,3.8rem)] font-medium leading-[1.05] tracking-tight">
+          <h3 className="mt-3 font-display text-[clamp(2.1rem,4.2vw,3.8rem)] font-medium leading-[1.05] tracking-tight text-[var(--fg)]">
             {project.title}
           </h3>
-          <p className="mt-2 text-lg text-white/60">{project.kicker}</p>
+          <p className="mt-2 text-lg text-[var(--fg-muted)]">{project.kicker}</p>
 
-          <ul className="mt-4 space-y-2 text-[13px] leading-relaxed text-white/75 md:mt-6 md:space-y-3 md:text-[15px]">
+          <ul className="mt-4 space-y-2 text-[13px] leading-relaxed text-[var(--fg-muted)] md:mt-6 md:space-y-3 md:text-[15px]">
             {project.points.map((p, i) => (
               <li key={i} className="flex gap-3">
                 <span className="mt-2.5 h-1 w-3 shrink-0 rounded-full" style={{ background: project.accent }} />
@@ -136,10 +137,11 @@ function Panel({ project, index, total, onOpen, stacked = false }) {
             ))}
           </ul>
 
-          <div className="mt-4 flex flex-wrap gap-2 md:mt-6">
-            {project.tags.map((t) => (
-              <span key={t} className="rounded-full border border-white/15 px-3 py-1 font-mono text-[10px] tracking-widest text-white/70">
-                {t}
+          <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tracking-wide text-[var(--fg-subtle)] md:mt-6">
+            {project.tags.map((t, ti) => (
+              <span key={t} className="inline-flex items-center gap-2">
+                {ti > 0 && <span aria-hidden>·</span>}
+                <span>{t}</span>
               </span>
             ))}
           </div>
@@ -148,8 +150,8 @@ function Panel({ project, index, total, onOpen, stacked = false }) {
             <button
               onClick={(e) => onOpen(project, e.currentTarget.getBoundingClientRect())}
               data-cursor="Open"
-              className="btn-sweep rounded-full px-6 py-3 text-sm text-ink"
-              style={{ background: project.accent, '--sweep': '#fff' }}
+              className="btn-sweep whitespace-nowrap shrink-0 rounded-full px-6 py-3 text-sm font-medium text-ink"
+              style={{ background: project.accent, '--sweep': '#ffffff' }}
             >
               View project
             </button>
@@ -160,7 +162,7 @@ function Panel({ project, index, total, onOpen, stacked = false }) {
                 target="_blank"
                 rel="noreferrer"
                 data-cursor="Open"
-                className="rounded-full border border-white/25 px-6 py-3 text-sm text-white/85 transition hover:border-white hover:text-white"
+                className="whitespace-nowrap shrink-0 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-6 py-3 text-sm text-[var(--fg)] transition hover:border-[var(--fg)]"
               >
                 {l.label} ↗
               </a>
@@ -183,12 +185,17 @@ function CountTo({ to, go }) {
   return n
 }
 
-const Eyebrow = ({ children }) => <div className="font-mono text-[11px] tracking-wide text-white/50">{children}</div>
+const Eyebrow = ({ children }) => <div className="font-mono text-[11px] tracking-wide text-[var(--fg-subtle)]">{children}</div>
 const H3 = ({ children }) => (
-  <h3 className="mt-3 font-display text-[clamp(1.9rem,3.5vw,3.3rem)] font-medium leading-[1.06] tracking-tight">{children}</h3>
+  <h3 className="mt-3 font-display text-[clamp(1.9rem,3.5vw,3.3rem)] font-medium leading-[1.06] tracking-tight text-[var(--fg)]">{children}</h3>
 )
 const Pill = ({ onClick, children }) => (
-  <button onClick={onClick} data-cursor="Flip" className="btn-sweep mt-6 rounded-full border border-white/25 px-5 py-2.5 text-sm text-white/90" style={{ '--sweep': '#fff' }}>
+  <button
+    onClick={onClick}
+    data-cursor="Flip"
+    className="btn-sweep mt-6 whitespace-nowrap shrink-0 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-5 py-2.5 text-sm text-[var(--fg)] transition hover:border-[var(--fg)]"
+    style={{ '--sweep': 'var(--accent-warm)' }}
+  >
     {children}
   </button>
 )
@@ -198,12 +205,12 @@ function BrowserText({ onNext }) {
   return (
     <div className="max-w-md">
       <Eyebrow>
-        <span className="text-peach">All projects</span> · {projects.length} open tabs
+        <span style={{ color: 'var(--accent-warm)' }}>All projects</span> · {projects.length} open tabs
       </Eyebrow>
       <H3>
         Check out the <span className="grad-text">browser tabs</span> to view all my projects.
       </H3>
-      <p className="mt-4 text-[15px] leading-relaxed text-white/60">Every tab is a project. Open one, close one, or grab a shortcut from the new-tab page.</p>
+      <p className="mt-4 text-[15px] leading-relaxed text-[var(--fg-muted)]">Every tab is a project. Open one, close one, or grab a shortcut from the new-tab page.</p>
       {onNext && <Pill onClick={onNext}>See my mobile apps ↻</Pill>}
     </div>
   )
@@ -216,7 +223,7 @@ function PhoneText({ ready, onBack }) {
   return (
     <div className="max-w-md">
       <Eyebrow>
-        <span className="text-peach">Mobile apps</span>
+        <span style={{ color: 'var(--accent-warm)' }}>Mobile apps</span>
         {n > 0 && (
           <>
             {' '}
@@ -227,18 +234,19 @@ function PhoneText({ ready, onBack }) {
       <H3>
         …and these are my <span className="grad-text">mobile apps</span>.
       </H3>
-      <p className="mt-4 text-[15px] leading-relaxed text-white/60">
+      <p className="mt-4 text-[15px] leading-relaxed text-[var(--fg-muted)]">
         {n > 0 ? 'Tap an app and it opens up big. Swipe the home screen for more pages.' : 'The first ones are on the way. They will land right here, on this home screen.'}
       </p>
       {challenge > 0 && (
         <div className="mt-6">
-          <div className="flex items-baseline justify-between font-mono text-[11px] tracking-wide text-white/55">
+          <div className="flex items-baseline justify-between font-mono text-[11px] tracking-wide text-[var(--fg-subtle)]">
             <span>30 days · 30 apps</span>
-            <span className="text-mint">{challenge} / 30 shipped</span>
+            <span style={{ color: 'var(--accent-sage)' }}>{challenge} / 30 shipped</span>
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--line)]">
             <motion.div
-              className="h-full rounded-full bg-gradient-to-r from-peach via-rose to-mint"
+              className="h-full rounded-full"
+              style={{ background: 'linear-gradient(90deg, var(--accent-warm), var(--accent-primary), var(--accent-sage))' }}
               initial={{ width: 0 }}
               animate={{ width: ready ? `${Math.min(100, (challenge / 30) * 100)}%` : 0 }}
               transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.5 }}
@@ -388,9 +396,12 @@ export default function Projects() {
             <Chapter id="projects" num="03" title="Selected work" />
           </div>
           <div className="absolute bottom-8 left-5 right-5 z-30 flex items-center gap-4 md:left-10 md:right-10">
-            <span className="w-20 font-mono text-[10px] tracking-wide text-white/50">{phoneReady ? 'Tap an app' : browserReady ? 'Tap a tab' : 'Scroll →'}</span>
-            <div className="h-px flex-1 bg-white/10">
-              <motion.div style={{ width: barW }} className="h-full bg-gradient-to-r from-peach via-mint to-rose" />
+            <span className="w-24 whitespace-nowrap font-mono text-[10px] tracking-wide text-[var(--fg-subtle)]">{phoneReady ? 'Tap an app' : browserReady ? 'Tap a tab' : 'Scroll →'}</span>
+            <div className="h-px flex-1 bg-[var(--line)]">
+              <motion.div
+                style={{ width: barW, background: 'linear-gradient(90deg, var(--accent-warm), var(--accent-sage), var(--accent-primary))' }}
+                className="h-full"
+              />
             </div>
           </div>
 

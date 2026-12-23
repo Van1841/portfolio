@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue } from 'motion/react'
+import { useTheme } from '../lib/ThemeContext'
 
 const TRAIL = 18
-const PALETTE = ['255,184,140', '255,143,177', '185,165,255', '142,240,208']
+const DARK_PALETTE = ['245,195,164', '243,168,200', '199,177,248', '156,224,208']
+const LIGHT_PALETTE = ['201,115,79', '184,92,135', '108,86,184', '46,141,119']
 
 /**
  * One cursor: a small dot exactly on the pointer, with a thin comet trail behind it.
  * Over links/buttons the dot swells into a labelled bubble.
  */
 export default function Cursor() {
+  const { isDark } = useTheme()
+  const isDarkRef = useRef(isDark)
+  isDarkRef.current = isDark
   const [fine] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches,
   )
@@ -72,7 +77,9 @@ export default function Cursor() {
 
     const frame = () => {
       ctx.clearRect(0, 0, cv.width, cv.height)
-      ctx.globalCompositeOperation = 'lighter'
+      const dark = isDarkRef.current
+      const palette = dark ? DARK_PALETTE : LIGHT_PALETTE
+      ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over'
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
       pts[0].x = mouse.x // head is always exactly on the pointer
@@ -87,8 +94,8 @@ export default function Cursor() {
       }
       for (let i = 0; i < TRAIL - 1; i++) {
         const k = 1 - i / TRAIL
-        ctx.strokeStyle = `rgba(${PALETTE[Math.min(PALETTE.length - 1, Math.floor((i / TRAIL) * PALETTE.length))]},${k * 0.6})`
-        ctx.lineWidth = 0.8 + k * 3.2
+        ctx.strokeStyle = `rgba(${palette[Math.min(palette.length - 1, Math.floor((i / TRAIL) * palette.length))]},${k * (dark ? 0.58 : 0.42)})`
+        ctx.lineWidth = 0.8 + k * 3.0
         ctx.beginPath()
         ctx.moveTo(pts[i].x, pts[i].y)
         ctx.lineTo(pts[i + 1].x, pts[i + 1].y)
@@ -139,11 +146,14 @@ export default function Cursor() {
             height: size,
             scale: down ? 0.8 : 1,
             opacity: shown ? 1 : 0,
-            backgroundColor: hover ? 'rgba(255,184,140,0.92)' : 'rgba(255,255,255,1)',
+            backgroundColor: hover
+              ? isDark ? 'rgba(245,195,164,0.94)' : 'rgba(29,23,42,0.92)'
+              : isDark ? 'rgba(241,235,246,0.96)' : 'rgba(29,23,42,0.9)',
+            color: isDark ? '#181326' : '#fff7f1',
           }}
           transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-          style={{ translate: '-50% -50%', }}
-          className="flex items-center justify-center rounded-full text-[10px] text-ink"
+          style={{ translate: '-50% -50%' }}
+          className="flex items-center justify-center rounded-full font-mono text-[10px] font-medium"
         >
           {hover && label && <span>{label}</span>}
         </motion.div>

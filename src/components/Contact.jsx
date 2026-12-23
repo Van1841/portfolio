@@ -1,35 +1,77 @@
+import { useState } from 'react'
+import { motion } from 'motion/react'
 import { profile } from '../data'
 import { useVoiceSection } from '../lib/VoiceContext'
+import { spotlight } from '../lib/spotlight'
 import Chapter from './Chapter'
 import HoverText from './HoverText'
 import ContactChat from './ContactChat'
 
 export default function Contact() {
   const ref = useVoiceSection('contact')
+  const [copied, setCopied] = useState(false)
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      /* fallback silently */
+    }
+  }
 
   return (
-    <section id="contact" ref={ref} className="relative px-5 pb-12 pt-12 md:px-10 md:pt-16">
+    <section id="contact" ref={ref} className="relative mx-auto max-w-[1440px] px-5 pb-16 pt-16 md:px-10 md:pt-24">
       <Chapter id="contact" num="06" title="Contact" />
 
-      <h2 className="mt-8 font-display text-[clamp(2.6rem,7vw,6.6rem)] font-medium leading-[1] tracking-tight">
-        <HoverText>Let's build</HoverText> <br />
-        <HoverText gradient>something</HoverText> <HoverText className="stroke-text">great.</HoverText>
-      </h2>
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
+        <h2 className="font-display text-[clamp(2.6rem,6.4vw,5.8rem)] font-medium leading-[1.01] tracking-tight text-[var(--fg)]">
+          <HoverText>Let's build</HoverText> <br />
+          <HoverText gradient>something</HoverText> <HoverText className="stroke-text">great.</HoverText>
+        </h2>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.1fr]">
-        <div className="space-y-8">
-          <p className="max-w-md text-lg text-white/70">
-            Got a role, a project, or just an idea? Send a message. It lands straight in my inbox and I'll reply soon.
+        <motion.button
+          type="button"
+          onClick={copyEmail}
+          whileTap={{ scale: 0.95 }}
+          data-cursor={copied ? 'Copied!' : 'Copy'}
+          className="glass mb-2 inline-flex items-center gap-3 rounded-full px-5 py-3 text-xs font-medium text-[var(--fg)] transition hover:border-[var(--accent-warm)]"
+        >
+          <span className="font-mono text-[11px] text-[var(--accent-warm)]">{copied ? '✓' : '⌘'}</span>
+          <span className="whitespace-nowrap">{copied ? 'Email copied to clipboard' : profile.email}</span>
+        </motion.button>
+      </div>
+
+      <div className="mt-12 grid items-start gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+        <div className="space-y-6">
+          <p className="max-w-lg text-lg leading-relaxed text-[var(--fg-muted)]">
+            Roles, collaborations, fun side-project ideas, or a quick hello — send a note and it lands straight in my inbox.
           </p>
-          <div className="space-y-3">
-            <Row icon="mail" label="Email" href={`mailto:${profile.email}`} text={profile.email} color="#ffb88c" />
-            <Row icon="linkedin" label="LinkedIn" href={profile.linkedin} text="vanshika-bhojani" color="#6db3ff" />
-            <Row icon="github" label="GitHub" href={profile.github} text="Van1841" color="#ffffff" />
-            <Row icon="leetcode" label="LeetCode" href={profile.leetcode} text="vanshikabhojani" color="#ffa116" />
-            <Row icon="resume" label="Resume" href={profile.resume} text="Download PDF" color="#2fe6b0" />
+
+          {/* Sleek interactive bento portal tiles */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Tile
+              icon="mail"
+              label="Email"
+              href={`mailto:${profile.email}`}
+              text={profile.email}
+              color="var(--accent-warm)"
+              wide
+            />
+            <Tile icon="linkedin" label="LinkedIn" href={profile.linkedin} text="vanshika-bhojani" color="#5c98e6" />
+            <Tile icon="github" label="GitHub" href={profile.github} text="Van1841" color="var(--fg)" />
+            <Tile icon="leetcode" label="LeetCode" href={profile.leetcode} text="vanshikabhojani" color="#d98b24" />
+            <Tile icon="resume" label="Resume" href={profile.resume} text="Download PDF" color="var(--accent-sage)" />
           </div>
 
-          <div className="font-mono text-[11px] tracking-wide text-white/40">{profile.location}</div>
+          <div className="flex flex-wrap items-center gap-3 pt-2 font-mono text-[11px] tracking-wide text-[var(--fg-subtle)]">
+            <span>{profile.location}</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-hand text-[20px] leading-none text-[var(--accent-primary)]">
+              replies faster than my builds pass ~
+            </span>
+          </div>
         </div>
 
         <ContactChat />
@@ -40,13 +82,13 @@ export default function Contact() {
 
 const icons = {
   mail: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="5" width="18" height="14" rx="2.5" />
       <path d="m4 7 8 6 8-6" />
     </svg>
   ),
   resume: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
       <path d="M14 3v5h5M9 13h6M9 17h6" />
     </svg>
@@ -68,27 +110,30 @@ const icons = {
   ),
 }
 
-function Row({ icon, label, href, text, color }) {
+function Tile({ icon, label, href, text, color, wide = false }) {
   return (
-    <a
+    <motion.a
       href={href}
       target={href.startsWith('http') || href.startsWith('/') ? '_blank' : undefined}
       rel="noreferrer"
+      whileHover={{ y: -3 }}
+      onMouseMove={spotlight}
       data-cursor="Open"
-      style={{ '--c': color }}
-      className="group flex items-center gap-4 rounded-2xl border border-white/12 bg-white/[0.04] p-3.5 pr-5 transition duration-300 hover:-translate-y-0.5 hover:border-[color:var(--c)] hover:bg-white/[0.08]"
+      className={`glass spot glow-border group flex items-center gap-4 rounded-2xl p-4 md:p-5 ${wide ? 'sm:col-span-2' : ''}`}
     >
       <span
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl p-3 transition duration-300 group-hover:scale-110 group-hover:-rotate-6"
-        style={{ color, background: `color-mix(in srgb, ${color} 15%, transparent)` }}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface-strong)] p-2.5 transition-transform duration-300 group-hover:scale-110"
+        style={{ color }}
       >
         {icons[icon]}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs text-white/50">{label}</span>
-        <span className="block truncate text-base text-white/95 md:text-lg">{text}</span>
+        <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">{label}</span>
+        <span className="block truncate text-[15px] font-medium text-[var(--fg)]">{text}</span>
       </span>
-      <span className="text-xl text-white/35 transition duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[color:var(--c)]">↗</span>
-    </a>
+      <span className="shrink-0 text-base text-[var(--fg-subtle)] transition duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-warm)]">
+        ↗
+      </span>
+    </motion.a>
   )
 }

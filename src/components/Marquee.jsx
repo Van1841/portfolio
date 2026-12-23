@@ -14,8 +14,7 @@ const wrap = (min, max, v) => {
   return ((((v - min) % r) + r) % r) + min
 }
 
-/** Infinite text strip. Scrolling speeds it up, reverses it, and skews it. */
-export default function Marquee({ items, baseVelocity = -4, outline = false, className = '' }) {
+export default function Marquee({ items, baseVelocity = -4, className = '' }) {
   const baseX = useMotionValue(0)
   const { scrollY } = useScroll()
   const velocity = useVelocity(scrollY)
@@ -38,7 +37,7 @@ export default function Marquee({ items, baseVelocity = -4, outline = false, cla
       {items.map((t, i) => (
         <span key={i} className="flex items-center">
           <span className="px-6">{t}</span>
-          <span className="h-1 w-1 rounded-full bg-white/30" />
+          <span className="text-[0.6em] opacity-40" aria-hidden="true">·</span>
         </span>
       ))}
     </div>

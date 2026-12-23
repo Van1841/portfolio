@@ -78,9 +78,9 @@ export default function AvatarHead({ className = '', onReady, parallax = true })
         target.x = clamp(dx / Math.max(90, dx < 0 ? cx * 0.8 : (window.innerWidth - cx) * 0.8))
         target.y = clamp(dy / Math.max(70, dy < 0 ? cy * 0.8 : (window.innerHeight - cy) * 0.8))
       } else if (!reduced) {
-        idleT += dt
-        target.x = Math.sin(idleT * 0.55) * 0.8
-        target.y = Math.sin(idleT * 0.37 + 1) * 0.55
+        // no cursor movement: she stays still, looking straight ahead
+        target.x = 0
+        target.y = 0
       }
 
       const ease = 1 - Math.exp(-dt / 0.16)

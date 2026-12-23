@@ -37,13 +37,13 @@ export default function CoffeeFab() {
         aria-hidden
         animate={{ x: hover ? -6 : 0, rotate: hover ? -4 : 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-        className="h-11 w-11 -mr-4 shrink-0 rounded-full object-cover shadow-lg ring-2 ring-[#140b2e]"
+        className="h-11 w-11 -mr-4 shrink-0 rounded-full object-cover shadow-lg ring-2 ring-[var(--bg)]"
       />
 
       <motion.span
-        animate={{ width: hover ? 150 : 0, paddingLeft: hover ? 14 : 0, paddingRight: hover ? 6 : 0, opacity: hover ? 1 : 0 }}
+        animate={{ width: hover ? 156 : 0, paddingLeft: hover ? 14 : 0, paddingRight: hover ? 12 : 0, opacity: hover ? 1 : 0 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="overflow-hidden whitespace-nowrap font-mono text-[12px] tracking-wide text-white/90"
+        className="mr-1 overflow-hidden whitespace-nowrap rounded-full border border-[var(--line)] bg-[var(--surface-strong)] py-1.5 font-mono text-[11px] tracking-wide text-[var(--fg)] shadow-sm"
       >
         Buy me a coffee
       </motion.span>

@@ -1,54 +1,42 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { createSmokeSystem } from '../scene/smokeSystem'
 import { createProceduralTextures } from '../scene/textures'
-import { createToyTrack } from '../scene/trackModel'
-import { createToyTrain } from '../scene/trainModel'
+import { createScenicTrack } from '../scene/trackModel'
+import { createExpressTrain } from '../scene/trainModel'
 
-const CIRCLE_RADIUS = 5.8
-
-const _locoPos = new THREE.Vector3()
-const _locoFwd = new THREE.Vector3()
-const _locoNorm = new THREE.Vector3()
-const _negFwd = new THREE.Vector3()
 const _chimneyWorld = new THREE.Vector3()
+const _anchorWorld = new THREE.Vector3()
 const _projVec = new THREE.Vector3()
-const _wagonWorld = new THREE.Vector3()
+const _camPos = new THREE.Vector3()
+const _camTarget = new THREE.Vector3()
 
-const _sideTarget = new THREE.Vector3(0, 0.35, 0)
-const _sideCamPos = new THREE.Vector3()
-const _topTarget = new THREE.Vector3()
-const _topCamPos = new THREE.Vector3()
-const _worldUp = new THREE.Vector3(0, 1, 0)
-
-const _camMatrix = new THREE.Matrix4()
-const _qStart = new THREE.Quaternion()
-const _qEnd = new THREE.Quaternion()
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v))
+}
 
 function smoothstep(edge0, edge1, x) {
-  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)))
+  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1)
   return t * t * (3 - 2 * t)
 }
 
 /**
- * Ported from the "Timberline Express" reference project — same scroll choreography
- * (diagonal 3/4 view sweeping into a vertical top-down view as the chimney erupts in smoke),
- * same procedural toy-train build, recolored to the portfolio's bright accent palette and a
- * dark stage instead of the original cream studio background.
+ * Scroll-driven 3D Express Train rolling LEFT -> RIGHT (+X) along a straight scenic track.
+ * Adapts lighting, sky backdrop, horizon fog, and smoke tint dynamically to `isDark` (Winter / Spring).
  */
-export const TrainCanvas = forwardRef(function TrainCanvas({ scrollProgress, isPlaying, onChimneyProject, onWagonsProject }, ref) {
+export function TrainCanvas({
+  scrollProgress,
+  carriageCount = 3,
+  isDark = true,
+  onChimneyProject,
+  onCarriagesProject,
+}) {
   const mountRef = useRef(null)
   const [contextLost, setContextLost] = useState(false)
 
-  const stateRef = useRef({ scrollProgress, isPlaying, onChimneyProject, onWagonsProject })
-  stateRef.current = { scrollProgress, isPlaying, onChimneyProject, onWagonsProject }
-
-  const handleRef = useRef(null)
-
-  useImperativeHandle(ref, () => ({
-    triggerSteamBurst: () => handleRef.current?.triggerBurst(),
-  }))
+  const stateRef = useRef({ scrollProgress, isDark, onChimneyProject, onCarriagesProject })
+  stateRef.current = { scrollProgress, isDark, onChimneyProject, onCarriagesProject }
 
   useEffect(() => {
     const container = mountRef.current
@@ -68,7 +56,11 @@ export const TrainCanvas = forwardRef(function TrainCanvas({ scrollProgress, isP
 
     let renderer
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: !isSoftwareGl, alpha: true, powerPreference: 'high-performance' })
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        alpha: false,
+        powerPreference: 'high-performance',
+      })
     } catch {
       setContextLost(true)
       return
@@ -76,7 +68,7 @@ export const TrainCanvas = forwardRef(function TrainCanvas({ scrollProgress, isP
 
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.08
+    renderer.toneMappingExposure = 1.12
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2))
     renderer.shadowMap.enabled = !isSoftwareGl
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -85,71 +77,93 @@ export const TrainCanvas = forwardRef(function TrainCanvas({ scrollProgress, isP
     container.innerHTML = ''
     container.appendChild(renderer.domElement)
 
-    const handleContextLost = (e) => {
+    const onLost = (e) => {
       e.preventDefault()
       setContextLost(true)
     }
-    const handleContextRestored = () => setContextLost(false)
-    renderer.domElement.addEventListener('webglcontextlost', handleContextLost)
-    renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored)
+    const onRestored = () => setContextLost(false)
+    renderer.domElement.addEventListener('webglcontextlost', onLost)
+    renderer.domElement.addEventListener('webglcontextrestored', onRestored)
 
     const scene = new THREE.Scene()
-    const sideBgColor = new THREE.Color(0x140b2e)
-    const topBgColor = new THREE.Color(0x1b1038)
-    scene.background = sideBgColor.clone()
-    scene.fog = new THREE.Fog(0x140b2e, 32, 78)
+    const winterBg = new THREE.Color(0x140e24)
+    const springBg = new THREE.Color(0xf8ebe6)
+    scene.background = (stateRef.current.isDark ? winterBg : springBg).clone()
+    scene.fog = new THREE.Fog(scene.background.getHex(), 30, 88)
 
-    const width = container.clientWidth || window.innerWidth
-    const height = container.clientHeight || window.innerHeight
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 160)
+    const w0 = container.clientWidth || window.innerWidth
+    const h0 = container.clientHeight || window.innerHeight
+    const camera = new THREE.PerspectiveCamera(31, w0 / h0, 0.1, 180)
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer)
     const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture
     scene.environment = envTexture
     pmremGenerator.dispose()
 
-    const hemiLight = new THREE.HemisphereLight(0xcab6ff, 0x1a1030, 0.95)
+    // Balanced 3-point warm/cool studio rig
+    const hemiLight = new THREE.HemisphereLight(0xcabbf2, 0x261d34, 1.0)
     scene.add(hemiLight)
 
-    const keyLight = new THREE.DirectionalLight(0xfff0e0, 2.0)
-    keyLight.position.set(8, 16, 12)
+    const keyLight = new THREE.DirectionalLight(0xffead8, 2.3)
+    keyLight.position.set(10, 14, 14)
     keyLight.castShadow = !isSoftwareGl
     keyLight.shadow.mapSize.width = 2048
     keyLight.shadow.mapSize.height = 2048
     keyLight.shadow.camera.near = 2
-    keyLight.shadow.camera.far = 48
-    const d = 14
-    keyLight.shadow.camera.left = -d
-    keyLight.shadow.camera.right = d
-    keyLight.shadow.camera.top = d
-    keyLight.shadow.camera.bottom = -d
+    keyLight.shadow.camera.far = 65
+    keyLight.shadow.camera.left = -28
+    keyLight.shadow.camera.right = 28
+    keyLight.shadow.camera.top = 12
+    keyLight.shadow.camera.bottom = -8
     keyLight.shadow.bias = -0.0005
     keyLight.shadow.normalBias = 0.02
     scene.add(keyLight)
 
-    const rimLight = new THREE.DirectionalLight(0xb79aff, 0.9)
-    rimLight.position.set(-9, 8, -10)
+    const rimLight = new THREE.DirectionalLight(0x9fb8f5, 1.05)
+    rimLight.position.set(-14, 9, -12)
     scene.add(rimLight)
 
     const maxAniso = renderer.capabilities.getMaxAnisotropy()
     const textures = createProceduralTextures(maxAniso)
-    const track = createToyTrack(textures)
-    const train = createToyTrain()
+    const track = createScenicTrack(textures)
+    const train = createExpressTrain(textures, carriageCount)
     const smoke = createSmokeSystem(textures)
 
     scene.add(track.root)
     scene.add(train.root)
     scene.add(smoke.group)
 
-    if (!isSoftwareGl) renderer.compile(scene, camera)
-
-    handleRef.current = {
-      triggerBurst: () => {
-        train.locomotive.updateMatrixWorld(true)
-        _chimneyWorld.copy(train.chimneyMouthLocal).applyMatrix4(train.locomotive.matrixWorld)
-        smoke.burst(_chimneyWorld, _locoFwd, 16)
-      },
+    let appliedDark = null
+    const syncTheme = (dark) => {
+      appliedDark = dark
+      track.applyTheme(dark)
+      train.applyTheme(dark)
+      smoke.applyTheme(dark)
+      if (dark) {
+        scene.background.copy(winterBg)
+        scene.fog.color.copy(winterBg)
+        hemiLight.color.setHex(0xcabbf2)
+        hemiLight.groundColor.setHex(0x21192f)
+        hemiLight.intensity = 0.95
+        keyLight.color.setHex(0xffe5cc)
+        keyLight.intensity = 2.35
+        rimLight.color.setHex(0xa8b4f8)
+        rimLight.intensity = 1.15
+      } else {
+        scene.background.copy(springBg)
+        scene.fog.color.copy(springBg)
+        hemiLight.color.setHex(0xfff5f8)
+        hemiLight.groundColor.setHex(0xccb8c8)
+        hemiLight.intensity = 1.35
+        keyLight.color.setHex(0xfff6ea)
+        keyLight.intensity = 2.5
+        rimLight.color.setHex(0xd4c2f2)
+        rimLight.intensity = 0.9
+      }
     }
+    syncTheme(stateRef.current.isDark)
+
+    if (!isSoftwareGl) renderer.compile(scene, camera)
 
     const onResize = () => {
       const w = container.clientWidth || window.innerWidth
@@ -165,10 +179,9 @@ export const TrainCanvas = forwardRef(function TrainCanvas({ scrollProgress, isP
     let disposed = false
     let lastTime = performance.now()
     let elapsed = 0
-    let distanceTraveled = CIRCLE_RADIUS * 2.15
-    let dampedProgress = stateRef.current.scrollProgress
-    let lastProjX = -1
-    let lastProjY = -1
+    let dampedP = stateRef.current.scrollProgress
+    let lastPx = -1
+    let lastPy = -1
 
     function afterDraw(cb) {
       const gl = renderer.getContext()
@@ -193,100 +206,82 @@ export const TrainCanvas = forwardRef(function TrainCanvas({ scrollProgress, isP
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
       lastTime = now
 
-      const { scrollProgress: targetP, isPlaying: playing, onChimneyProject: reportProj, onWagonsProject: reportWagons } = stateRef.current
+      const { scrollProgress: targetP, isDark: wantDark, onChimneyProject: reportChimney, onCarriagesProject: reportCarriages } = stateRef.current
 
-      dampedProgress = THREE.MathUtils.damp(dampedProgress, targetP, 7.5, dt)
+      if (wantDark !== appliedDark) syncTheme(wantDark)
 
-      const topViewFactor = smoothstep(0.18, 0.6, dampedProgress)
-      const unbendFactor = smoothstep(0.32, 0.88, topViewFactor)
-      const eruptionFactor = smoothstep(0.6, 0.94, dampedProgress)
+      dampedP = THREE.MathUtils.damp(dampedP, targetP, 6.2, dt)
+      elapsed += dt
 
-      const speedMultiplier = THREE.MathUtils.lerp(1.0, 0.72, topViewFactor)
-      const activelyMoving = playing && !reducedMotion
-      if (activelyMoving) {
-        elapsed += dt
-        distanceTraveled += dt * 3.1 * speedMultiplier
-      }
+      // Sleek left -> right travel (+X) across a spacious middle band
+      const trainX = THREE.MathUtils.lerp(-5.5, 36.0, clamp(dampedP / 0.84, 0, 1))
+      const isMoving = Math.abs(targetP - dampedP) > 0.0005 || !reducedMotion
+      const eruptionFactor = smoothstep(0.68, 0.96, dampedP)
 
-      const theta = distanceTraveled / CIRCLE_RADIUS
-      _locoPos.set(Math.cos(theta) * CIRCLE_RADIUS, 0, Math.sin(theta) * CIRCLE_RADIUS)
-      _locoFwd.set(-Math.sin(theta), 0, Math.cos(theta)).normalize()
-      _locoNorm.set(-Math.cos(theta), 0, -Math.sin(theta)).normalize()
+      train.updateMotion(trainX, elapsed, isMoving && !reducedMotion)
+      track.shadowStrip.position.x = trainX - 10.0
 
-      const kappa = (1 - unbendFactor) / CIRCLE_RADIUS
+      // Slight responsive framing for narrow screens
+      const aspect = camera.aspect || 1.6
+      const distScale = aspect < 1.15 ? Math.min(1.65, 1.32 / Math.max(0.55, aspect)) : 1.0
 
-      train.updateAlongCurve(_locoPos, _locoFwd, _locoNorm, kappa, distanceTraveled, elapsed, activelyMoving)
-      track.updateTrackAlongCurve(_locoPos, _locoFwd, _locoNorm, kappa, distanceTraveled, CIRCLE_RADIUS, topViewFactor)
+      // Pull back & look slightly lower so the train glides cleanly BELOW the heading
+      // and ABOVE the bottom boarding-pass ticket deck (zero overlap anywhere!)
+      const camX = THREE.MathUtils.lerp(-0.8, 1.8, smoothstep(0, 0.72, dampedP))
+      const smokeZoom = smoothstep(0.68, 0.98, dampedP)
+      _camTarget.set(
+        camX,
+        THREE.MathUtils.lerp(0.95, 2.15, smokeZoom),
+        0,
+      )
+      _camPos.set(
+        camX - THREE.MathUtils.lerp(3.6, 1.0, smokeZoom),
+        THREE.MathUtils.lerp(4.25, 5.1, smokeZoom) * (0.94 + distScale * 0.06),
+        THREE.MathUtils.lerp(22.2, 15.5, smokeZoom) * distScale,
+      )
+      camera.position.copy(_camPos)
+      camera.lookAt(_camTarget)
 
-      keyLight.position.set(_locoPos.x + 8, 16, _locoPos.z + 12)
-      keyLight.target.position.copy(_locoPos)
+      // Keep shadow light tracking near the visible track center
+      keyLight.position.set(camX + 10, 15, 14)
+      keyLight.target.position.set(camX, 0.8, 0)
       keyLight.target.updateMatrixWorld()
 
-      const aspect = camera.aspect || 1.5
-      const diagScale = aspect < 1.15 ? Math.min(1.8, 1.25 / Math.max(0.45, aspect)) : 1.0
+      // Update smoke from the moving locomotive stack
+      train.loco.updateMatrixWorld(true)
+      _chimneyWorld.copy(train.chimneyMouthLocal).applyMatrix4(train.loco.matrixWorld)
+      smoke.update(dt, _chimneyWorld, !reducedMotion, eruptionFactor, reducedMotion)
 
-      const targetFov = THREE.MathUtils.lerp(38, 24, topViewFactor)
-      if (Math.abs(camera.fov - targetFov) > 0.01) {
-        camera.fov = targetFov
-        camera.updateProjectionMatrix()
-      }
-
-      _sideCamPos.set(9.2 * diagScale, 8.2 * diagScale, 12.6 * diagScale)
-      _camMatrix.lookAt(_sideCamPos, _sideTarget, _worldUp)
-      _qStart.setFromRotationMatrix(_camMatrix)
-
-      _topTarget.copy(_locoPos).addScaledVector(_locoFwd, -0.7).setY(1.35)
-      const topHeight = aspect < 0.7 ? 28 : 24.5
-      _topCamPos.set(_topTarget.x, _topTarget.y + topHeight, _topTarget.z)
-
-      _negFwd.copy(_locoFwd).negate()
-      _camMatrix.lookAt(_topCamPos, _topTarget, _negFwd)
-      _qEnd.setFromRotationMatrix(_camMatrix)
-
-      camera.position.lerpVectors(_sideCamPos, _topCamPos, topViewFactor)
-      camera.quaternion.slerpQuaternions(_qStart, _qEnd, topViewFactor)
-
-      if (scene.background instanceof THREE.Color) {
-        scene.background.lerpColors(sideBgColor, topBgColor, topViewFactor)
-        if (scene.fog instanceof THREE.Fog) {
-          scene.fog.color.copy(scene.background)
-          scene.fog.near = THREE.MathUtils.lerp(32, 54, topViewFactor)
-          scene.fog.far = THREE.MathUtils.lerp(78, 130, topViewFactor)
-        }
-      }
-
-      train.locomotive.updateMatrixWorld(true)
-      _chimneyWorld.copy(train.chimneyMouthLocal).applyMatrix4(train.locomotive.matrixWorld)
-      smoke.update(dt, _chimneyWorld, _locoFwd, activelyMoving, eruptionFactor, reducedMotion)
-
-      if (reportProj) {
+      if (reportChimney) {
         _projVec.copy(_chimneyWorld).project(camera)
-        const sx = (_projVec.x + 1) * 0.5
-        const sy = (1 - _projVec.y) * 0.5
-        if (Math.abs(sx - lastProjX) > 0.002 || Math.abs(sy - lastProjY) > 0.002) {
-          lastProjX = sx
-          lastProjY = sy
-          reportProj(sx, sy)
+        const sx = clamp((_projVec.x + 1) * 0.5, 0.12, 0.88)
+        const sy = clamp((1 - _projVec.y) * 0.5, 0.12, 0.85)
+        if (Math.abs(sx - lastPx) > 0.004 || Math.abs(sy - lastPy) > 0.004) {
+          lastPx = sx
+          lastPy = sy
+          reportChimney(sx, sy)
         }
       }
 
-      if (reportWagons) {
-        const pts = train.wagons.map((w) => {
-          w.updateMatrixWorld(true)
-          _wagonWorld.set(0, 0.88, 0).applyMatrix4(w.matrixWorld)
-          _projVec.copy(_wagonWorld).project(camera)
-          return { x: (_projVec.x + 1) * 0.5, y: (1 - _projVec.y) * 0.5, behind: _projVec.z > 1 }
+      if (reportCarriages) {
+        const pts = train.carriages.map((c) => {
+          c.updateMatrixWorld(true)
+          _anchorWorld.copy(c.userData.anchorLocal).applyMatrix4(c.matrixWorld)
+          _projVec.copy(_anchorWorld).project(camera)
+          return {
+            x: (_projVec.x + 1) * 0.5,
+            y: (1 - _projVec.y) * 0.5,
+            worldX: _anchorWorld.x,
+            visible: _projVec.z < 1 && _projVec.x > -1.35 && _projVec.x < 1.35,
+          }
         })
-        reportWagons(pts)
+        reportCarriages(pts)
       }
 
       renderer.render(scene, camera)
 
-      if (isSoftwareGl) {
-        afterDraw(tick)
-      } else {
-        frameId = requestAnimationFrame(tick)
-      }
+      if (isSoftwareGl) afterDraw(tick)
+      else frameId = requestAnimationFrame(tick)
     }
 
     tick()
@@ -296,8 +291,8 @@ export const TrainCanvas = forwardRef(function TrainCanvas({ scrollProgress, isP
       cancelAnimationFrame(frameId)
       clearTimeout(frameId)
       window.removeEventListener('resize', onResize)
-      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost)
-      renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored)
+      renderer.domElement.removeEventListener('webglcontextlost', onLost)
+      renderer.domElement.removeEventListener('webglcontextrestored', onRestored)
       train.dispose()
       track.dispose()
       smoke.dispose()
@@ -305,16 +300,16 @@ export const TrainCanvas = forwardRef(function TrainCanvas({ scrollProgress, isP
       envTexture.dispose()
       renderer.dispose()
     }
-  }, [])
+  }, [carriageCount])
 
   if (contextLost) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center bg-ink px-6 text-center text-white/70">
-        <p className="font-display text-xl font-semibold text-white">3D viewport unavailable</p>
-        <p className="mt-2 max-w-md text-sm">Scroll on — the rest of the page still works fine.</p>
+      <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--bg)] px-6 text-center text-[var(--fg-muted)]">
+        <p className="font-display text-xl font-medium text-[var(--fg)]">Interactive train preview unavailable</p>
+        <p className="mt-2 max-w-md text-sm">Keep scrolling to explore every role and project.</p>
       </div>
     )
   }
 
-  return <div ref={mountRef} className="h-full w-full" aria-label="Interactive 3D toy train" />
-})
+  return <div ref={mountRef} className="h-full w-full" aria-label="Realistic 3D express train journey" />
+}

@@ -225,35 +225,16 @@ export default function Gate({ onEnter }) {
       {ready && <Sparkle />}
       {flight > 0 && !going && <Plane key={flight} dir={flight % 2 ? 1 : -1} top={flight % 2 ? '11vh' : '17vh'} />}
 
-      {/* top bar */}
+      {/* top bar — time only */}
       <motion.header
         initial={{ opacity: 0, y: -14 }}
         animate={{ opacity: show ? 1 : 0, y: 0 }}
         transition={{ delay: 0.3, duration: 0.8 }}
-        className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-5 text-[11px] font-bold tracking-[0.08em] md:px-12 md:py-6"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-start px-5 py-5 text-[11px] font-bold tracking-[0.08em] md:px-12 md:py-6"
       >
         <span className="tabular-nums">
           <Clock />
         </span>
-        <nav className="hidden items-center gap-3 md:flex">
-          {[
-            ['HOME', 'hero'],
-            ['WORK', 'work'],
-            ['CONTACT', 'contact'],
-          ].map(([t, c], i) => (
-            <span key={t} className="flex items-center gap-3">
-              {i > 0 && <span className="opacity-40">/</span>}
-              <button disabled={!ready} onClick={() => enter(true, c)} data-cursor="Go" className="gate-link disabled:cursor-wait">
-                {t}
-              </button>
-            </span>
-          ))}
-        </nav>
-        <Magnetic>
-          <button disabled={!ready} onClick={() => enter(true, 'contact')} data-cursor="Hi!" className="rounded-full bg-[#fff0df] px-5 py-3 text-[11px] font-bold tracking-[0.08em] text-ink transition hover:scale-105">
-            BOOK A CALL
-          </button>
-        </Magnetic>
       </motion.header>
 
       <motion.p
@@ -326,39 +307,163 @@ export default function Gate({ onEnter }) {
       </motion.div>
 
       {!ready && (
-        <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-center text-xs tracking-wide text-white/50">
-          <motion.div animate={{ rotate: 360, scale: [1, 1.3, 1] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }} className="mb-2 text-lg text-rose">
-            ✦
-          </motion.div>
-          waking her up…
+        <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+          <div className="relative h-28 w-28">
+            <motion.svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full -rotate-90">
+              <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+              <motion.circle
+                cx="60"
+                cy="60"
+                r="54"
+                fill="none"
+                stroke="url(#build-ring)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                initial={{ pathLength: 0.08 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+              />
+              <defs>
+                <linearGradient id="build-ring" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#ffc696" />
+                  <stop offset="50%" stopColor="#ff99be" />
+                  <stop offset="100%" stopColor="#c9abff" />
+                </linearGradient>
+              </defs>
+            </motion.svg>
+            <motion.div
+              initial={{ opacity: 0.25, clipPath: 'inset(100% 0% 0% 0%)' }}
+              animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
+              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-2.5 overflow-hidden rounded-full bg-[#150e26] ring-1 ring-white/15"
+            >
+              <img src="/avatar.png" alt="" className="h-full w-full object-cover" />
+            </motion.div>
+          </div>
+          <div className="mt-3 h-[2px] w-24 overflow-hidden rounded-full bg-white/12">
+            <motion.div
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+              className="h-full origin-left rounded-full bg-gradient-to-r from-peach via-rose to-lilac"
+            />
+          </div>
         </div>
       )}
     </motion.div>
   )
 }
 
-/** A tiny plane with a dotted trail flies across the top, gently bobbing. */
+/** A realistic swept-wing jet with fuselage shading, nacelles, nav lights, and twin fading contrails. */
 function Plane({ dir = 1, top = '11vh' }) {
+  const right = dir === 1
   return (
     <motion.div
       aria-hidden
-      initial={{ x: dir === 1 ? '-14vw' : '114vw', y: 0, rotate: dir === 1 ? -4 : 4 }}
-      animate={{ x: dir === 1 ? '114vw' : '-14vw', y: [0, -26, 6, -22], rotate: dir === 1 ? [-4, -9, 4, -6] : [4, 9, -4, 6] }}
-      transition={{ duration: 11, ease: 'linear' }}
+      initial={{ x: right ? '-18vw' : '118vw', y: 6, rotate: right ? -2.2 : 2.2, scale: 0.92 }}
+      animate={{
+        x: right ? '118vw' : '-18vw',
+        y: [6, -14, -4, -18, -8],
+        rotate: right ? [-2.2, -3.5, 1.2, -2.5, -1] : [2.2, 3.5, -1.2, 2.5, 1],
+        scale: [0.92, 0.98, 1.0, 0.96, 0.92],
+      }}
+      transition={{ duration: 12.5, ease: [0.22, 0.08, 0.2, 1] }}
       className="pointer-events-none absolute left-0 z-[4]"
       style={{ top }}
     >
-      <div className="relative" style={{ transform: dir === 1 ? 'none' : 'scaleX(-1)' }}>
+      <div className="relative flex items-center" style={{ transform: right ? 'none' : 'scaleX(-1)' }}>
+        {/* Twin high-altitude condensation trails fading softly behind the engines */}
         <span
-          className="absolute right-full top-1/2 h-px w-[13vw] -translate-y-1/2"
+          className="pointer-events-none absolute right-[86%] top-[44%] h-[3px] w-[22vw] -translate-y-1/2 rounded-full opacity-55"
           style={{
-            background: 'repeating-linear-gradient(90deg, rgba(255,240,223,.65) 0 7px, transparent 7px 14px)',
-            WebkitMaskImage: 'linear-gradient(to left, #000, transparent)',
-            maskImage: 'linear-gradient(to left, #000, transparent)',
+            background: 'linear-gradient(to left, rgba(255,244,236,0.58) 0%, rgba(226,216,255,0.28) 38%, rgba(226,216,255,0.06) 76%, transparent 100%)',
+            filter: 'blur(1.4px)',
           }}
         />
-        <svg width="46" height="22" viewBox="0 0 64 24" style={{ transform: 'scaleX(-1)', filter: 'drop-shadow(0 0 8px rgba(255,185,213,.7))' }}>
-          <path d="M2 12 L22 8 L40 1 L47 1 L39 10 L58 10 C63 10 63 14 58 14 L39 14 L47 23 L40 23 L22 16 L2 12Z" fill="#fff0df" />
+        <span
+          className="pointer-events-none absolute right-[82%] top-[59%] h-[2.5px] w-[19vw] -translate-y-1/2 rounded-full opacity-45"
+          style={{
+            background: 'linear-gradient(to left, rgba(255,240,232,0.5) 0%, rgba(210,204,240,0.22) 40%, rgba(210,204,240,0.05) 78%, transparent 100%)',
+            filter: 'blur(1.2px)',
+          }}
+        />
+        {/* Subtle warm airframe glow */}
+        <span
+          className="pointer-events-none absolute left-[42%] top-[52%] h-7 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{ background: 'radial-gradient(ellipse, rgba(255,214,200,0.22), transparent 72%)' }}
+        />
+        {/* Detailed side-three-quarter swept-wing aircraft */}
+        <svg width="78" height="32" viewBox="0 0 112 46" className="relative drop-shadow-[0_6px_14px_rgba(0,0,0,0.55)]">
+          <defs>
+            <linearGradient id={`jet-body-${dir}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#fdf9f5" />
+              <stop offset="52%" stopColor="#ddd4e6" />
+              <stop offset="100%" stopColor="#8b7fa2" />
+            </linearGradient>
+            <linearGradient id={`jet-wing-${dir}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#f3ebf4" />
+              <stop offset="65%" stopColor="#b5a7c8" />
+              <stop offset="100%" stopColor="#6f6286" />
+            </linearGradient>
+            <linearGradient id={`jet-tail-${dir}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#f8e8e2" />
+              <stop offset="60%" stopColor="#c4a4c0" />
+              <stop offset="100%" stopColor="#6f5a7e" />
+            </linearGradient>
+          </defs>
+          {/* Far horizontal stabilizer */}
+          <path d="M12 22 L3 17 L8 17 L24 22 Z" fill="#8d80a0" opacity="0.9" />
+          {/* Far wing (angled slightly up in perspective) */}
+          <path d="M52 21 L34 9 L41 9 L69 20.5 Z" fill="#a89bbc" opacity="0.88" />
+          {/* Vertical tailfin with subtle metallic bevel */}
+          <path d="M13 21 L5 4 L12.5 4 L29 20 Z" fill={`url(#jet-tail-${dir})`} />
+          <path d="M12.5 4 L15.5 4 L30 20 L27 20 Z" fill="#ffffff" opacity="0.32" />
+          {/* Fuselage body */}
+          <path
+            d="M11 22.8 C15 20.2, 24 19.6, 36 19.6 L82 19.6 C94 19.6, 102 22, 105.5 24.4 C106.2 24.9, 106.2 25.9, 105.2 26.3 C101 28, 93 28.4, 80 28.4 L26 27.6 C17 27.3, 12 26, 9.5 24.8 C8.8 24.4, 9.5 23.6, 11 22.8 Z"
+            fill={`url(#jet-body-${dir})`}
+          />
+          {/* Subtle cheatline / livery stripe */}
+          <path d="M17 24.3 L94 24.3" stroke="#e4a4b8" strokeWidth="0.9" opacity="0.7" />
+          {/* Cockpit windshield wrap */}
+          <path d="M92.5 20.6 C96.2 20.9, 99.3 21.9, 101.2 23.2 L95.2 23.2 C93.8 23.2, 92.5 22.1, 92.5 20.6 Z" fill="#2c2540" opacity="0.9" />
+          {/* Subtle passenger cabin window line */}
+          <g fill="#2d2542" opacity="0.62">
+            {[42, 47, 52, 57, 62, 67, 72, 77, 82].map((wx) => (
+              <rect key={wx} x={wx} y="21.7" width="2.4" height="1.5" rx="0.6" />
+            ))}
+          </g>
+          {/* Near swept main wing + winglet */}
+          <path d="M62 24.5 L30 39 L37.5 39.2 L74 26 Z" fill={`url(#jet-wing-${dir})`} />
+          <path d="M30 39 L27.5 36.2 L32 36.5 Z" fill="#f7e5ec" opacity="0.9" />
+          {/* Under-wing turbofan engine nacelle */}
+          <path d="M51 29.2 L65 29.2 C67 29.2, 67.5 32.8, 65 32.8 L51 32.8 C49.2 32.8, 49.2 29.2, 51 29.2 Z" fill="#5e5474" />
+          <ellipse cx="65.6" cy="31" rx="1.2" ry="1.8" fill="#cfc7dd" />
+          <ellipse cx="65.9" cy="31" rx="0.7" ry="1.2" fill="#211a30" />
+          {/* Soft warm jet exhaust shimmer */}
+          <ellipse cx="48.5" cy="31" rx="2.6" ry="0.9" fill="#ffd8b4" opacity="0.45" />
+          {/* Navigation lights (subtle red/green wingtip + warm landing nose) */}
+          <circle cx="33.5" cy="39" r="1.25" fill="#78f2c2" opacity="0.95" />
+          <circle cx="36" cy="9.2" r="1.15" fill="#ff7c9d" opacity="0.9" />
+          <circle cx="104.5" cy="25.2" r="1.2" fill="#fff5d8" opacity="0.92" />
+          {/* Blinking anti-collision beacon on spine */}
+          <motion.circle
+            cx="54"
+            cy="19.2"
+            r="1.4"
+            fill="#ff87a6"
+            animate={{ opacity: [0.15, 1, 0.15, 0.15] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          {/* Tail strobe */}
+          <motion.circle
+            cx="9.5"
+            cy="4.4"
+            r="1.1"
+            fill="#fff8ea"
+            animate={{ opacity: [0.1, 0.95, 0.1, 0.1] }}
+            transition={{ duration: 2.2, repeat: Infinity, delay: 0.6 }}
+          />
         </svg>
       </div>
     </motion.div>

@@ -1,38 +1,114 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Cabinet Grotesk", "Satoshi", system-ui, sans-serif;
   --font-name: "Fraunces", Georgia, serif;
+  --font-hand: "Caveat", Georgia, cursive;
   --font-sans: "Satoshi", system-ui, sans-serif;
-  --font-mono: "Satoshi", system-ui, sans-serif;
-  --color-ink: #0d0820;
-  --color-lilac: #9a72ff;
-  --color-rose: #ff5a94;
-  --color-mint: #2fe6b0;
-  --color-peach: #ffb88c;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-ink: #1c1226;
+  --color-lilac: #b392f0;
+  --color-rose: #ec7aa6;
+  --color-mint: #5ecdb0;
+  --color-peach: #f5a67f;
+}
+
+/* ── Two-Season Semantic Tokens ───────────────────────────────
+ * Light (Lamp ON)  -> Warm Rose-Cream Morning (:root)
+ * Dark  (Lamp OFF) -> Midnight Velvet Plum (.dark)
+ */
+:root {
+  color-scheme: light;
+  --bg: #fcf4ee;
+  --bg-soft: #f5e6e0;
+  --surface: rgba(255, 252, 249, 0.84);
+  --surface-strong: rgba(255, 253, 251, 0.96);
+  --surface-tint: rgba(247, 224, 218, 0.58);
+  --line: rgba(68, 34, 58, 0.11);
+  --line-strong: rgba(68, 34, 58, 0.22);
+  --fg: #261428;
+  --fg-muted: rgba(38, 20, 40, 0.68);
+  --fg-subtle: rgba(38, 20, 40, 0.46);
+  --accent-primary: #c9467c;
+  --accent-secondary: #6849c0;
+  --accent-warm: #d46539;
+  --accent-sage: #1f826c;
+  --color-lilac: #7b5cd6;
+  --color-rose: #d94e86;
+  --color-mint: #218c74;
+  --color-peach: #e06d42;
+  --pastel-cream: #fff8f2;
+  --grad-headline: linear-gradient(104deg, #d86239 0%, #cf3e7c 38%, #6d4bc9 72%, #1d8a72 100%);
+  --shadow-soft: 0 22px 55px -26px rgba(112, 48, 76, 0.22);
+  --spot-color: rgba(240, 148, 178, 0.24);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0e0a1a;
+  --bg-soft: #171129;
+  --surface: rgba(27, 20, 46, 0.74);
+  --surface-strong: rgba(22, 16, 38, 0.94);
+  --surface-tint: rgba(255, 226, 240, 0.06);
+  --line: rgba(246, 232, 255, 0.12);
+  --line-strong: rgba(246, 232, 255, 0.25);
+  --fg: #f8f1fa;
+  --fg-muted: rgba(248, 241, 250, 0.72);
+  --fg-subtle: rgba(248, 241, 250, 0.46);
+  --accent-primary: #ff99be;
+  --accent-secondary: #c9abff;
+  --accent-warm: #ffc696;
+  --accent-sage: #80ecd4;
+  --color-lilac: #c9abff;
+  --color-rose: #ff99be;
+  --color-mint: #80ecd4;
+  --color-peach: #ffc696;
+  --pastel-cream: #fff3e8;
+  --grad-headline: linear-gradient(104deg, #ffd1a6 0%, #ff9ec4 35%, #c9abff 68%, #80ecd4 100%);
+  --shadow-soft: 0 28px 72px -30px rgba(0, 0, 0, 0.68);
+  --spot-color: rgba(255, 168, 204, 0.22);
 }
 
 html {
-  background: #04020b;
+  background: var(--bg);
+  transition: background-color 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 400;
-  color: #efeaff;
+  color: var(--fg);
+  background: transparent;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  transition: color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Pastel accents keep the dark stage while lending the portfolio a softer, more playful edge. */
-:root {
-  --color-lilac: #c6a9ff;
-  --color-rose: #ffb9d5;
-  --color-mint: #9cebd9;
-  --color-peach: #ffd0ad;
-  --pastel-cream: #fff0df;
+/* Soft seasonal transition wash originating from the top-right lamp */
+@keyframes lamp-bloom-on {
+  0% {
+    opacity: 0.72;
+    background: radial-gradient(circle at 86% 4%, rgba(255, 238, 214, 0.85) 0%, rgba(248, 214, 226, 0.45) 32%, transparent 72%);
+  }
+  100% {
+    opacity: 0;
+    background: radial-gradient(circle at 86% 4%, rgba(255, 238, 214, 0) 0%, transparent 75%);
+  }
 }
+@keyframes lamp-bloom-off {
+  0% {
+    opacity: 0.6;
+    background: radial-gradient(circle at 86% 4%, rgba(20, 16, 36, 0.75) 0%, rgba(36, 26, 58, 0.42) 38%, transparent 78%);
+  }
+  100% {
+    opacity: 0;
+    background: radial-gradient(circle at 86% 4%, rgba(20, 16, 36, 0) 0%, transparent 78%);
+  }
+}
+.lamp-wash-on { animation: lamp-bloom-on 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.lamp-wash-off { animation: lamp-bloom-off 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
 .portrait-orbit::before,
 .portrait-orbit::after {
@@ -44,22 +120,29 @@ body {
   pointer-events: none;
 }
 .portrait-orbit::before {
-  background: conic-gradient(from 0deg, transparent 0 58%, #ffd0ad 65%, #ff9fcb 74%, #c6a9ff 84%, #9cebd9 94%, transparent 100%);
-  animation: portrait-orbit-spin 5s linear infinite;
+  background: conic-gradient(from 0deg, transparent 0 58%, #f5c3a4 65%, #f3a8c8 74%, #c7b1f8 84%, #9ce0d0 94%, transparent 100%);
+  animation: portrait-orbit-spin 6s linear infinite;
   mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
 }
 .portrait-orbit::after {
   inset: 5px;
-  border: 1px solid rgba(255, 240, 223, .65);
-  box-shadow: 0 0 22px rgba(198, 169, 255, .3), inset 0 0 16px rgba(255, 159, 203, .14);
+  border: 1px solid rgba(255, 240, 223, 0.55);
+  box-shadow: 0 0 22px rgba(199, 177, 248, 0.28), inset 0 0 16px rgba(243, 168, 200, 0.14);
 }
 @keyframes portrait-orbit-spin { to { transform: rotate(360deg); } }
-.about-stat { background: linear-gradient(145deg, rgba(198,169,255,.12), rgba(255,159,203,.08) 52%, rgba(156,235,217,.08)); }
+
+.about-stat {
+  background: var(--surface);
+  transition: background-color 0.35s ease;
+}
+.about-stat:hover {
+  background: var(--surface-tint);
+}
 @media (prefers-reduced-motion: reduce) { .portrait-orbit::before { animation: none; } }
 
 ::selection {
-  background: #ffb88c;
-  color: #0d0820;
+  background: #f5c3a4;
+  color: #181326;
 }
 
 /* Lenis smooth scroll */
@@ -70,8 +153,6 @@ html.lenis body {
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
-/* No `overflow: hidden` while stopped: it turns <body> into the scroll container and un-pins every
-   position:sticky section (the phone would vanish when an app opens). Lenis itself blocks wheel/touch. */
 .lenis.lenis-stopped {
   overscroll-behavior: contain;
 }
@@ -82,7 +163,6 @@ html.lenis body {
   body.has-cursor * {
     cursor: none !important;
   }
-  /* In full screen only the browser window is drawn, so the custom cursor (which lives outside it) vanishes. Give the real one back. */
   body.has-cursor .bsc-frame:fullscreen,
   body.has-cursor .bsc-frame:fullscreen * {
     cursor: auto !important;
@@ -96,12 +176,15 @@ html.lenis body {
 }
 
 .stroke-text {
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.55);
+  -webkit-text-stroke: 1.15px var(--line-strong);
   color: transparent;
+}
+.dark .stroke-text {
+  -webkit-text-stroke: 1px rgba(241, 235, 246, 0.52);
 }
 
 .grad-text {
-  background: linear-gradient(100deg, #ffd0ad, #ffb9d5 35%, #c6a9ff 65%, #9cebd9 100%);
+  background: var(--grad-headline);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -109,8 +192,14 @@ html.lenis body {
 }
 
 .glass {
-  background: rgba(24, 16, 46, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+}
+
+.surface-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 /* mouse-follow spotlight on cards (set --mx/--my from JS) */
@@ -122,7 +211,7 @@ html.lenis body {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 184, 140, 0.22), transparent 60%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--spot-color), transparent 62%);
   opacity: 0;
   transition: opacity 0.35s;
   pointer-events: none;
@@ -133,16 +222,33 @@ html.lenis body {
 
 .grid-bg {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
   background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, black 26%, transparent 74%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 26%, transparent 74%);
+}
+
+/* Subtle analog scanline sheen for the studio viewfinder display */
+.monitor-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+@keyframes tv-static-flash {
+  0% { opacity: 0.72; transform: scaleY(0.18); filter: brightness(1.4); }
+  45% { opacity: 0.45; transform: scaleY(1.02); filter: brightness(1.2); }
+  100% { opacity: 0; transform: scaleY(1); filter: brightness(1); }
+}
+.tv-flash {
+  animation: tv-static-flash 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* ── hover effects ─────────────────────────────── */
-
-/* letters lift and tilt one by one */
 .hl > span {
   display: inline-block;
   transition:
@@ -151,15 +257,14 @@ html.lenis body {
     filter 0.3s;
 }
 .hl > span:hover {
-  transform: translateY(-0.12em) rotate(-4deg) scale(1.05);
-  color: var(--color-peach);
+  transform: translateY(-0.1em) rotate(-3deg) scale(1.04);
+  color: var(--accent-warm);
 }
 .hl-grad > span:hover {
   color: transparent;
-  filter: brightness(1.35) saturate(1.3);
+  filter: brightness(1.18) saturate(1.18);
 }
 
-/* colour wipes up from the bottom on hover */
 .btn-sweep {
   position: relative;
   overflow: hidden;
@@ -171,18 +276,17 @@ html.lenis body {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--sweep, #fff);
+  background: var(--sweep, var(--fg));
   transform: translateY(102%);
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .btn-sweep:hover::before {
   transform: translateY(0);
 }
 .btn-sweep:hover {
-  color: #0d0820;
+  color: #181326;
 }
 
-/* animated gradient border that fades in on hover */
 .glow-border {
   position: relative;
 }
@@ -192,7 +296,7 @@ html.lenis body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: conic-gradient(from var(--a, 0deg), #ffb88c, #ff5a94, #9a72ff, #2fe6b0, #ffb88c);
+  background: conic-gradient(from var(--a, 0deg), #f5c3a4, #f3a8c8, #c7b1f8, #9ce0d0, #f5c3a4);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -201,32 +305,32 @@ html.lenis body {
   pointer-events: none;
 }
 .glow-border:hover::after {
-  opacity: 1;
-  animation: spin-a 6s linear infinite;
+  opacity: 0.9;
+  animation: spin-a 7s linear infinite;
 }
 @property --a {
   syntax: "<angle>";
   inherits: false;
   initial-value: 0deg;
 }
-@keyframes spin-a {
-  to { --a: 360deg; }
-}
-@keyframes spin-vinyl {
-  to { transform: rotate(360deg); }
-}
+@keyframes spin-a { to { --a: 360deg; } }
+@keyframes spin-vinyl { to { transform: rotate(360deg); } }
 
 @keyframes floaty {
   0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-14px) rotate(2deg); }
+  50% { transform: translateY(-12px) rotate(1.5deg); }
 }
 @keyframes pulse-dot {
-  0% { box-shadow: 0 0 0 0 rgba(255, 184, 140, 0.7); }
-  100% { box-shadow: 0 0 0 12px rgba(255, 184, 140, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(245, 195, 164, 0.7); }
+  100% { box-shadow: 0 0 0 12px rgba(245, 195, 164, 0); }
 }
 @keyframes scan {
   0% { transform: translateY(-100%); }
   100% { transform: translateY(100%); }
+}
+@keyframes float-glow {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(20px, -16px) scale(1.08); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -236,15 +340,10 @@ html.lenis body {
   }
 }
 
-@keyframes float-glow {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(24px, -18px) scale(1.12); }
-}
-
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* ── first page: avatar hero ───────────────────── */
+/* ── first page: avatar hero (preserved) ───────── */
 .gate-avatar {
   position: absolute;
   inset: 0;
@@ -259,7 +358,6 @@ html.lenis body {
   height: 118vh;
   aspect-ratio: 3 / 4;
   flex: none;
-  /* fade the bottom (this also hides the little watermark sparkle in the pictures) and soften the sides */
   -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 91%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to bottom, #000 76%, transparent 91%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
@@ -276,7 +374,6 @@ html.lenis body {
   user-select: none;
   -webkit-user-drag: none;
 }
-/* only the head swaps; the body below it stays put */
 .av-wrap {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 57%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 57%, transparent 100%);
@@ -330,7 +427,7 @@ html.lenis body {
 }
 @keyframes bd-twinkle {
   0%, 100% { opacity: 0; transform: scale(0.5); }
-  50% { opacity: 0.55; transform: scale(1.1); }
+  50% { opacity: 0.45; transform: scale(1.1); }
 }
 
 /* tiny notes drifting off the voice disc */

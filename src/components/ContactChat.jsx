@@ -339,7 +339,7 @@ export default function ContactChat() {
   }
 
   return (
-    <div className="relative mx-auto flex h-[620px] w-full max-w-[360px] flex-col overflow-hidden rounded-[32px] border border-black/10 bg-white shadow-2xl">
+    <div className="relative mx-auto flex h-[620px] w-full max-w-[360px] flex-col overflow-hidden rounded-[32px] border border-[var(--line)] bg-white shadow-[0_28px_70px_-28px_rgba(42,30,62,0.28)]">
       <a
         href={`mailto:${profile.email}`}
         className="flex flex-col items-center justify-center gap-0.5 border-b border-black/10 px-5 pb-3 pt-4 transition hover:bg-black/[0.02]"

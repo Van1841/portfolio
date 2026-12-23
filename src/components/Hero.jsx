@@ -10,7 +10,7 @@ const lines = ['Vanshika', 'Bhojani']
 function go(id) {
   const el = document.getElementById(id)
   if (!el) return
-  if (window.__lenis) window.__lenis.scrollTo(el, { duration: 1.6 })
+  if (window.__lenis) window.__lenis.scrollTo(el, { duration: 1.5 })
   else el.scrollIntoView({ behavior: 'smooth' })
 }
 
@@ -19,7 +19,6 @@ export default function Hero({ ready }) {
   const [i, setI] = useState(0)
   const [hasResume, setHasResume] = useState(false)
 
-  // show the Resume button only once the PDF actually exists in /public
   useEffect(() => {
     fetch(profile.resume, { method: 'HEAD' })
       .then((r) => setHasResume(r.ok && (r.headers.get('content-type') || '').includes('pdf')))
@@ -27,7 +26,7 @@ export default function Hero({ ready }) {
   }, [])
 
   useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % profile.roles.length), 2400)
+    const t = setInterval(() => setI((v) => (v + 1) % profile.roles.length), 2500)
     return () => clearInterval(t)
   }, [])
 
@@ -35,34 +34,40 @@ export default function Hero({ ready }) {
     <section
       id="hero"
       ref={ref}
-      className="relative flex min-h-[92vh] flex-col items-center gap-8 px-5 pb-10 pt-24 md:flex-row md:gap-6 md:px-10"
+      className="relative mx-auto flex min-h-[94vh] max-w-[1440px] flex-col items-center justify-center gap-10 px-5 pb-14 pt-24 md:flex-row md:justify-between md:gap-4 md:px-10 lg:gap-6"
     >
-      <div className="grid-bg pointer-events-none absolute inset-0 opacity-60" />
+      <div className="grid-bg pointer-events-none absolute inset-0 opacity-65" />
 
-      {/* left: intro */}
-      <div className="relative z-10 w-full md:w-[48%]">
+      {/* Left: editorial intro */}
+      <div className="relative z-10 w-full md:w-[51%]">
         <motion.div
           id="hero-tagline"
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={ready ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.4, duration: 0.8 }}
-          className="mb-5 flex items-center gap-3 text-sm text-white/70"
+          transition={{ delay: 0.3, duration: 0.7 }}
+          className="mb-5 text-sm font-medium text-[var(--fg-muted)]"
         >
-          <span className="h-2 w-2 shrink-0 rounded-full bg-peach" style={{ animation: 'pulse-dot 1.6s infinite' }} />
-          {profile.tagline} · {profile.location}
+          {profile.tagline} <span className="mx-2 text-[var(--fg-subtle)]">·</span> {profile.location}
         </motion.div>
 
-        <h1 className="flex flex-wrap items-baseline gap-x-[0.26em] font-name text-[clamp(2.6rem,5.8vw,5.8rem)] font-semibold italic leading-[1.05] tracking-tight">
+        <h1 className="flex flex-nowrap items-baseline gap-x-[0.22em] whitespace-nowrap font-name text-[clamp(1.95rem,4.35vw,4.55rem)] font-semibold italic leading-[1.08] tracking-tight text-[var(--fg)]">
           {lines.map((line, li) => (
-            <span key={line} className="inline-block overflow-hidden whitespace-nowrap pb-[0.26em]">
+            <span
+              key={line}
+              className="inline-block overflow-hidden whitespace-nowrap px-[0.16em] -mx-[0.16em] pb-[0.42em] -mb-[0.34em] pt-[0.08em] -mt-[0.08em]"
+            >
               {[...line].map((ch, ci) => (
                 <motion.span
                   key={ci}
-                  initial={{ y: '115%', rotate: 8 }}
+                  initial={{ y: '125%', rotate: 5 }}
                   animate={ready ? { y: 0, rotate: 0 } : {}}
-                  transition={{ delay: 0.5 + li * 0.25 + ci * 0.05, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-                  style={li === 1 ? { '--color-peach': '#ffb88c' } : undefined}
-                  className={`inline-block transition-all duration-300 hover:-translate-y-2 hover:text-rose ${li === 1 ? 'text-peach' : ''}`}
+                  transition={{ delay: 0.4 + li * 0.22 + ci * 0.045, duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+                  className={`inline-block transition-all duration-300 hover:-translate-y-1.5 ${
+                    li === 1
+                      ? 'grad-text px-[0.14em] -mx-[0.14em] pb-[0.38em] -mb-[0.38em] pt-[0.08em] -mt-[0.08em]'
+                      : 'hover:text-[var(--accent-primary)]'
+                  }`}
+                  style={li === 1 ? { backgroundPosition: `${(ci / Math.max(1, line.length - 1)) * 65}% 50%` } : undefined}
                 >
                   {ch}
                 </motion.span>
@@ -74,19 +79,19 @@ export default function Hero({ ready }) {
         <motion.div
           initial={{ opacity: 0 }}
           animate={ready ? { opacity: 1 } : {}}
-          transition={{ delay: 1.4, duration: 0.8 }}
+          transition={{ delay: 1.2, duration: 0.75 }}
           className="mt-4 flex items-center gap-3"
         >
-          <span className="text-lg text-peach">→</span>
-          <div className="relative h-8 w-[min(80vw,380px)] overflow-hidden">
+          <span className="h-px w-8 bg-[var(--accent-warm)]" aria-hidden="true" />
+          <div className="relative h-8 w-[min(78vw,380px)] overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.span
                 key={i}
-                initial={{ y: 32, opacity: 0 }}
+                initial={{ y: 28, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -32, opacity: 0 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute inset-0 text-xl text-white/90 md:text-2xl"
+                exit={{ y: -28, opacity: 0 }}
+                transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute inset-0 text-xl font-medium text-[var(--fg-muted)] md:text-[22px]"
               >
                 {profile.roles[i]}
               </motion.span>
@@ -95,13 +100,18 @@ export default function Hero({ ready }) {
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={ready ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 1.6, duration: 0.8 }}
-          className="mt-8 flex flex-wrap items-center gap-4"
+          transition={{ delay: 1.4, duration: 0.75 }}
+          className="mt-9 flex flex-wrap items-center gap-3.5"
         >
           <Magnetic>
-            <button onClick={() => go('work')} data-cursor="Work" className="btn-sweep rounded-full bg-peach px-7 py-3.5 text-sm text-ink">
+            <button
+              onClick={() => go('work')}
+              data-cursor="Work"
+              className="btn-sweep rounded-full bg-[var(--fg)] px-7 py-3.5 text-sm font-medium text-[var(--bg)]"
+              style={{ '--sweep': '#f5c3a4' }}
+            >
               See my work ↓
             </button>
           </Magnetic>
@@ -109,8 +119,8 @@ export default function Hero({ ready }) {
             <button
               onClick={() => go('contact')}
               data-cursor="Talk"
-              className="btn-sweep glass rounded-full px-7 py-3.5 text-sm text-white"
-              style={{ '--sweep': '#ffb88c' }}
+              className="btn-sweep rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-7 py-3.5 text-sm font-medium text-[var(--fg)]"
+              style={{ '--sweep': '#f3a8c8' }}
             >
               Let's talk
             </button>
@@ -121,30 +131,37 @@ export default function Hero({ ready }) {
                 href={profile.resume}
                 download
                 data-cursor="Resume"
-                className="btn-sweep inline-block rounded-full border border-white/25 px-7 py-3.5 text-sm text-white/90"
-                style={{ '--sweep': '#fff' }}
+                className="inline-block rounded-full border border-[var(--line)] px-6 py-3.5 text-sm font-medium text-[var(--fg-muted)] transition hover:border-[var(--accent-warm)] hover:text-[var(--fg)]"
               >
-                Resume
+                Resume ↗
               </a>
             </Magnetic>
           )}
         </motion.div>
       </div>
 
-      {/* right: your photos & videos */}
+      {/* Right: enlarged Fairy-Light Arch Gallery */}
       <motion.div
-        initial={{ opacity: 0, x: 60 }}
-        animate={ready ? { opacity: 1, x: 0 } : {}}
-        transition={{ delay: 0.9, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full md:w-[52%]"
+        initial={{ opacity: 0, y: 34, scale: 0.96 }}
+        animate={ready ? { opacity: 1, y: 0, scale: 1 } : {}}
+        transition={{ delay: 0.75, duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full md:w-[48%] lg:w-[47%]"
       >
-        {/* colour pop behind the photos */}
-        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
-          <div className="absolute left-[2%] top-[8%] h-[60%] w-[55%] rounded-full bg-peach/45 blur-[90px]" style={{ animation: 'float-glow 9s ease-in-out infinite' }} />
-          <div className="absolute right-[0%] top-[0%] h-[55%] w-[50%] rounded-full bg-lilac/45 blur-[90px]" style={{ animation: 'float-glow 11s ease-in-out infinite reverse' }} />
-          <div className="absolute bottom-[0%] left-[25%] h-[50%] w-[55%] rounded-full bg-rose/40 blur-[100px]" style={{ animation: 'float-glow 13s ease-in-out infinite' }} />
+        <div className="pointer-events-none absolute -inset-6 -z-10" aria-hidden>
+          <div
+            className="absolute left-[4%] top-[10%] h-[58%] w-[56%] rounded-full opacity-45 blur-[85px]"
+            style={{ background: 'var(--color-peach)', animation: 'float-glow 10s ease-in-out infinite' }}
+          />
+          <div
+            className="absolute right-[2%] top-[4%] h-[54%] w-[52%] rounded-full opacity-40 blur-[85px]"
+            style={{ background: 'var(--color-lilac)', animation: 'float-glow 12s ease-in-out infinite reverse' }}
+          />
+          <div
+            className="absolute bottom-[0%] left-[24%] h-[48%] w-[54%] rounded-full opacity-35 blur-[95px]"
+            style={{ background: 'var(--color-rose)', animation: 'float-glow 14s ease-in-out infinite' }}
+          />
         </div>
-        <MediaCarousel items={media} />
+        <MediaCarousel items={media} monitor />
       </motion.div>
     </section>
   )

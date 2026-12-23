@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import Lenis from 'lenis'
 import { marqueeItems, voice } from './data'
+import { ThemeProvider } from './lib/ThemeContext'
 import { VoiceProvider, useVoice } from './lib/VoiceContext'
 import Backdrop from './components/Backdrop'
 import Gate from './components/Gate'
@@ -13,7 +14,6 @@ import CoffeeFab from './components/CoffeeFab'
 import Hero from './components/Hero'
 import Marquee from './components/Marquee'
 import About from './components/About'
-import Experience from './components/Experience'
 import TrainExperience from './components/TrainExperience'
 import Projects from './components/Projects'
 import Skills from './components/Skills'
@@ -23,18 +23,16 @@ import Footer from './components/Footer'
 import Captions from './components/Captions'
 import FontSwitcher from './components/FontSwitcher'
 
-// a /#contact link (e.g. from the GitHub profile) skips the intro and goes straight to the form
 const toContact = window.location.hash === '#contact'
 
 function Site() {
   const [entered, setEntered] = useState(toContact)
   const { setEnabled, play } = useVoice()
 
-  // smooth scroll
   useEffect(() => {
-    const lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 0.95 })
+    const lenis = new Lenis({ lerp: 0.095, smoothWheel: true, wheelMultiplier: 0.95 })
     window.__lenis = lenis
-    if (!toContact) lenis.stop() // locked until the visitor enters
+    if (!toContact) lenis.stop()
     let id
     const raf = (t) => {
       lenis.raf(t)
@@ -51,20 +49,18 @@ function Site() {
   useEffect(() => {
     if (!toContact) return
     const jump = () => window.__lenis?.scrollTo(document.getElementById('contact'), { immediate: true, force: true })
-    // repeated because the sections above settle their height after the first paint
     const timers = [100, 500, 1200].map((ms) => setTimeout(jump, ms))
     return () => timers.forEach(clearTimeout)
   }, [])
 
   const enter = (withVoice, chapter) => {
-    setEnabled(withVoice) // this click is the user gesture that unlocks audio
+    setEnabled(withVoice)
     setEntered(true)
     if (chapter && chapter !== 'hero') {
       window.__lenis?.start()
-      // a chapter pill on the intro: land right on that section (its voice starts when it reaches the middle)
       const jump = () => window.__lenis?.scrollTo(document.getElementById(chapter), { immediate: true, force: true })
       jump()
-      setTimeout(jump, 150) // sections above settle their height after the first paint
+      setTimeout(jump, 150)
       setTimeout(jump, 600)
       return
     }
@@ -73,11 +69,6 @@ function Site() {
     if (withVoice) play('hero', voice.hero, { force: true })
   }
 
-  /**
-   * Scrolling is what brings people in, and a trackpad keeps "scrolling" for a second or two after the
-   * flick. Without this, that leftover momentum carries the page down to the work section. So scrolling
-   * stays locked while the intro leaves and until the wheel has gone quiet, then we start at the very top.
-   */
   const settleAtTop = () => {
     const lenis = window.__lenis
     const t0 = performance.now()
@@ -114,9 +105,12 @@ function Site() {
 
       <main className="relative z-10">
         <Hero ready={entered} />
-        <Marquee items={marqueeItems} baseVelocity={-1} className="py-4 text-[clamp(1rem,1.8vw,1.4rem)] font-normal leading-none text-white/40" />
+        <Marquee
+          items={marqueeItems}
+          baseVelocity={-1.1}
+          className="border-y border-[var(--line)] py-4 text-[clamp(0.95rem,1.6vw,1.25rem)] font-normal leading-none text-[var(--fg-subtle)]"
+        />
         <About />
-        <Experience />
         <TrainExperience />
         <Projects />
         <Skills />
@@ -132,8 +126,10 @@ function Site() {
 
 export default function App() {
   return (
-    <VoiceProvider>
-      <Site />
-    </VoiceProvider>
+    <ThemeProvider>
+      <VoiceProvider>
+        <Site />
+      </VoiceProvider>
+    </ThemeProvider>
   )
 }
