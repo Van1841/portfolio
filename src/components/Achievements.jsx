@@ -49,7 +49,7 @@ export default function Achievements() {
             return (
               <div
                 key={a.title}
-                className="relative grid grid-cols-[1fr] pl-12 md:grid-cols-2 md:gap-12 md:pl-0"
+                className="relative grid grid-cols-[minmax(0,1fr)] pl-12 md:grid-cols-2 md:gap-12 md:pl-0"
               >
                 {/* Glowing milestone node on the spine */}
                 <span
@@ -63,7 +63,7 @@ export default function Achievements() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: '-10%' }}
                   transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
-                  className={isLeft ? 'md:col-start-1' : 'md:col-start-2'}
+                  className={`min-w-0 ${isLeft ? 'md:col-start-1' : 'md:col-start-2'}`}
                 >
                   <Tilt max={4}>
                     <Tag

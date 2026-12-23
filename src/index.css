@@ -71,6 +71,7 @@
 }
 
 html {
+  overflow-x: clip;
   background: var(--bg);
   transition: background-color 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -415,7 +416,7 @@ html.lenis body {
 }
 
 @media (max-width: 760px) {
-  .av-stage { height: 80vh; margin-top: 11vh; }
+  .av-stage { height: 72vh; margin-top: 9vh; }
 }
 
 /* ── ambient twinkle ───────────────────────────── */

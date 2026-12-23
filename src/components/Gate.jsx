@@ -241,7 +241,7 @@ export default function Gate({ onEnter }) {
         initial={{ opacity: 0 }}
         animate={{ opacity: going ? 0 : ready ? 0.75 : 0 }}
         transition={{ delay: 1.2, duration: 1 }}
-        className="pointer-events-none absolute left-1/2 top-20 z-10 -translate-x-1/2 whitespace-nowrap text-[11px] tracking-wide text-white/55 md:top-[84px]"
+        className="pointer-events-none absolute left-1/2 top-20 z-10 hidden -translate-x-1/2 whitespace-nowrap text-[11px] tracking-wide text-white/55 md:top-[84px] md:block"
       >
         psst, move your cursor, she's watching <span className="text-rose">✦</span>
       </motion.p>
@@ -252,7 +252,7 @@ export default function Gate({ onEnter }) {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: show ? 1 : 0, y: 0 }}
           transition={{ delay: 0.5, duration: 0.8 }}
-          className="mb-5 flex items-center gap-3 text-sm text-white/75"
+          className="mb-5 hidden items-center gap-3 text-sm text-white/75 md:flex"
         >
           <span className="h-2 w-2 shrink-0 rounded-full bg-peach" style={{ animation: 'pulse-dot 1.6s infinite' }} />
           {profile.tagline} · {profile.location}
@@ -301,7 +301,7 @@ export default function Gate({ onEnter }) {
         initial={{ opacity: 0 }}
         animate={{ opacity: show ? 1 : 0 }}
         transition={{ delay: 1, duration: 0.8 }}
-        className="absolute inset-x-5 bottom-4 z-20 flex flex-wrap items-center gap-3 md:hidden"
+        className="absolute inset-x-5 bottom-5 z-20 flex flex-nowrap items-center gap-2.5 md:hidden"
       >
         <EnterButtons ready={ready} enter={enter} small />
       </motion.div>
@@ -501,7 +501,7 @@ function Sparkle() {
 }
 
 function EnterButtons({ ready, enter, small }) {
-  const pad = small ? 'px-6 py-3 text-sm' : 'px-6 py-3 text-[13px]'
+  const pad = small ? 'px-4 py-2.5 text-[12px]' : 'px-6 py-3 text-[13px]'
   return (
     <>
       <Magnetic>
